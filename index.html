@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MILLIA</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#080d18;color:white}
+header{background:#101a2d;padding:12px 14px;border-bottom:1px solid #1d2e4a;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.header-spacer{width:38px;flex-shrink:0}
+.header-center{flex:1;text-align:center;min-width:0}
+.logo{display:inline-block;background:#05080f;color:#1685ff;padding:6px 11px;border-radius:11px;font-size:19px;font-weight:bold}
+header h2{margin:4px 0 2px;font-size:18px}
+#connection{font-size:12.5px;color:#ffcc55;min-height:17px;font-weight:bold}
+.menu-dots-btn{width:38px;height:38px;border-radius:10px;padding:0;background:#16243d;color:#fff;font-size:20px;flex-shrink:0;border:1px solid #284066}
+
+/* BANNIERE NOTIFICATION INTERNE */
+#inAppBanner{position:fixed;top:12px;left:12px;right:12px;max-width:460px;margin:auto;background:#162540;border:1px solid #1685ff;border-radius:14px;padding:12px 14px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+#inAppBanner.missed-call{border-color:#ff9f0a;background:#261d10}
+#inAppBanner strong{display:block;font-size:14px;color:#fff}
+#inAppBanner small{display:block;font-size:12px;color:#c3d3ea;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:290px}
+#inAppBanner .banner-close{background:transparent;color:#9aacc5;padding:4px 8px;font-size:16px}
+
+/* MODALE D'ENREGISTREMENT / SUPPRESSION */
+.modal-backdrop{position:fixed;inset:0;background:rgba(4,8,16,.78);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{width:100%;max-width:420px;background:#101a2d;border:1px solid #2b456e;border-radius:16px;padding:18px;box-shadow:0 14px 36px rgba(0,0,0,.65)}
+.modal-number-box{background:#09101e;border:1px solid #223552;border-radius:12px;padding:12px;text-align:center;margin:10px 0 14px}
+.modal-number-box small{display:block;color:#9aacc5;font-size:12px}
+.modal-number-box strong{display:block;font-family:monospace;font-size:21px;color:#7cc0ff;margin-top:4px}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions button{flex:1;padding:12px}
+
+main{max-width:480px;margin:auto;padding:14px;padding-bottom:104px}
+.card{background:#101a2d;padding:17px;border-radius:16px;margin-bottom:14px;border:1px solid #1b2c47}
+h3{color:#1685ff;margin-top:0;font-size:17px}
+h4{color:#e2eeff;margin:10px 0 6px;font-size:14.5px}
+p{line-height:1.45;margin:6px 0}
+input,select{width:100%;padding:12px;border:1px solid #263b5c;border-radius:10px;background:#152239;color:white;margin:8px 0;font-size:15px}
+button{border:0;border-radius:10px;padding:11px 13px;background:#087cff;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.action{width:100%;margin-top:9px}
+.secondary{background:#263b5c}
+.success-btn{background:#159b57}
+.danger-btn{background:#d93030}
+.warn-btn{background:#b86b00}
+.small-btn{padding:7px 10px;font-size:12.5px;border-radius:8px}
+.message{color:#ffcc55;font-size:14px}
+.muted{color:#9aacc5;font-size:13.5px}
+.hidden{display:none!important}
+
+.row{padding:13px 4px;border-bottom:1px solid #223552}
+.row:last-child{border-bottom:0}
+.row-main{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.row-main strong{display:block;font-size:15.5px}
+.row-main small{color:#9aacc5;display:block;margin-top:2px}
+.badge{background:#087cff;color:white;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:999px;flex-shrink:0}
+.badge-missed{background:#ff9f0a;color:#080d18}
+.badge-blocked{background:#d93030;color:#fff}
+
+.contact-number-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0c1424;border:1px solid #223552;border-radius:10px;padding:8px 10px;margin-top:10px}
+.contact-number-text{font-family:monospace;font-size:14px;color:#7cc0ff;font-weight:bold}
+
+.profile-edit-box{margin-top:10px;padding-top:10px;border-top:1px dashed #283e61}
+.profile-edit-row{display:flex;gap:8px;align-items:center}
+.profile-edit-row input{margin:0;flex:1}
+
+.quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #283e61}
+.quick-actions button{flex:1 1 45%;padding:9px 10px;font-size:13px}
+
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plus{width:42px;height:42px;border-radius:50%;font-size:24px;padding:0;flex-shrink:0}
+
+.tab-pills{display:flex;gap:8px;margin:10px 0 6px}
+.tab-pills button{flex:1;padding:8px 10px;font-size:13px;background:#16243d;color:#b7c7df}
+.tab-pills button.active-pill{background:#087cff;color:#fff}
+
+nav{position:fixed;bottom:0;left:0;right:0;background:#101a2d;display:flex;border-top:1px solid #263b5c;z-index:20;padding:6px 2px}
+nav button{flex:1;background:transparent;color:#9aacc5;font-size:12px;padding:8px 2px;position:relative}
+nav button.active{color:#1685ff}
+.nav-badge{display:inline-block;background:#ff3b30;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:3px;vertical-align:top}
+
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.keypad button{background:#152239;font-size:22px;padding:17px;border:1px solid #243857}
+.big-number{width:100%;text-align:center;font-size:24px;letter-spacing:2px;min-height:52px;padding:10px 12px;background:#0c1424;color:#fff;border-radius:10px;border:1px solid #1e304c;margin:8px 0}
+
+/* INTERFACE MESSAGES */
+.chat-screen{padding:0;overflow:hidden;background:#0b1220;display:flex;flex-direction:column;height:73vh;min-height:460px;border-radius:16px;border:1px solid #223552}
+.chat-header{display:flex;align-items:center;gap:8px;padding:10px 11px;background:#101a2d;border-bottom:1px solid #223552}
+.chat-header button{flex-shrink:0;padding:8px 10px}
+.chat-header-info{flex:1;min-width:0;cursor:pointer;padding:2px 4px;border-radius:8px}
+.chat-header-info.unknown-user{background:#182946;border:1px dashed #3d69a8}
+.chat-header-info strong{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-header-info small{display:block;color:#35df85;font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-header-info small.offline-text{color:#9aacc5}
+.chat-header-info small.typing-text{color:#5ab0ff;font-weight:bold}
+
+.ephemeral-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#0e1728;border-bottom:1px solid #1b2c47;font-size:12px;color:#c3d3ea}
+.ephemeral-bar select{margin:0;padding:5px 8px;font-size:12px;width:auto;min-width:130px}
+
+.selection-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#172844;border-bottom:1px solid #2a4570;font-size:12.5px}
+.selection-bar-actions{display:flex;gap:6px}
+
+.chat-messages{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:#090f1c}
+.message-row-wrap{display:flex;align-items:center;gap:8px}
+.message-row-wrap.mine{justify-content:flex-end}
+.msg-checkbox{width:18px;height:18px;margin:0;cursor:pointer;flex-shrink:0}
+.message-line{display:flex;flex-direction:column;max-width:78%;align-self:flex-start}
+.message-line.mine{align-self:flex-end}
+.bubble{padding:10px 13px;border-radius:16px 16px 16px 4px;background:#1c2d4a;color:#f2f6fc;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.4;font-size:14.5px}
+.message-line.mine .bubble{background:#087cff;color:#ffffff;border-radius:16px 16px 4px 16px}
+.message-meta{display:flex;align-items:center;gap:6px;margin:3px 6px 0;font-size:11px;color:#9aacc5}
+.message-line.mine .message-meta{justify-content:flex-end}
+.receipt-delivered{color:#c3d3ea;font-weight:bold}
+.receipt-read{color:#35df85;font-weight:bold}
+.msg-del-btn{background:transparent;color:#9aacc5;padding:0 4px;font-size:11.5px;font-weight:normal}
+.msg-del-btn:hover{color:#ff6b6b}
+
+.chat-input-area{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#101a2d;border-top:1px solid #223552}
+.chat-input-area input{flex:1;min-width:0;margin:0;border-radius:22px;padding:12px 15px;background:#16243d;border:1px solid #2a4063}
+.send-button{width:44px;height:44px;border-radius:50%;padding:0;font-size:19px;flex-shrink:0;background:#087cff}
+.empty-chat{text-align:center;color:#9aacc5;margin:auto;padding:20px;font-size:14px}
+
+.trash-group{background:#0c1424;border:1px solid #1e3150;border-radius:12px;padding:10px 12px;margin-top:10px}
+.trash-group-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b2c47;padding-bottom:6px;margin-bottom:6px}
+.trash-msg-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #1a2a44}
+.trash-msg-item:last-child{border-bottom:0}
+
+.setting-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1e304c}
+.setting-item:last-child{border-bottom:0}
+.setting-item input[type="checkbox"]{width:20px;height:20px;margin:0;cursor:pointer;flex-shrink:0}
+
+/* APPELS AUDIO */
+.call-screen{text-align:center;padding:24px 15px}
+.call-avatar{width:98px;height:98px;border-radius:50%;background:#152b4b;margin:16px auto;display:flex;align-items:center;justify-content:center;font-size:40px}
+.call-name-edit-box{margin:10px auto 0;max-width:300px;background:#0c1424;border:1px solid #223552;border-radius:12px;padding:10px}
+.call-name-edit-row{display:flex;gap:8px;align-items:center}
+.call-name-edit-row input{margin:0;flex:1;padding:8px 10px;font-size:14px}
+.call-actions{display:flex;gap:12px;margin-top:22px}
+.call-actions button{flex:1}
+.accept-button{background:#159b57}
+.reject-button{background:#d93030}
+.end-button{background:#d93030;width:100%;margin-top:14px}
+#remoteAudio{display:none}
+
+.about-signature{margin-top:14px;padding-top:12px;border-top:1px solid #223552}
+.about-signature strong{display:block;color:#35df85;font-size:15px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="header-spacer"></div>
+<div class="header-center">
+<div class="logo">M</div>
+<h2>MILLIA</h2>
+<div id="connection">MILLIA — Chargement…</div>
+</div>
+<button id="headerMenuDots" class="menu-dots-btn hidden" onclick="openSettingsScreen()" title="Paramètres">⋮</button>
+</header>
+
+<div id="inAppBanner" class="hidden" onclick="handleBannerClick()">
+<div>
+<strong id="bannerSender">Notification MILLIA</strong>
+<small id="bannerText"></small>
+</div>
+<button class="banner-close" onclick="event.stopPropagation(); hideBanner();" title="Fermer">✕</button>
+</div>
+
+<!-- MODALE D'ENREGISTREMENT / SUPPRESSION (CHAT & CLAVIER) -->
+<div id="contactSaveModal" class="modal-backdrop hidden" onclick="closeContactSaveModal()">
+<div class="modal-card" onclick="event.stopPropagation()">
+<div class="topline">
+<h3 id="modalTitle">Enregistrer le contact</h3>
+<button type="button" class="secondary small-btn" onclick="closeContactSaveModal()">✕</button>
+</div>
+<div class="modal-number-box">
+<small>Numéro</small>
+<strong id="modalNumberDisplay">—</strong>
+</div>
+<label class="muted" for="modalContactNameInput">Nom du contact</label>
+<input id="modalContactNameInput" maxlength="40" placeholder="Écris le nom du contact">
+<p id="modalErrorMsg" class="message"></p>
+<div class="modal-actions">
+<button type="button" class="success-btn" id="modalSaveBtn" onclick="confirmModalSaveContact()">Enregistrer</button>
+<button type="button" class="danger-btn" id="modalDeleteBtn" onclick="confirmModalDeleteContact()">Supprimer</button>
+</div>
+</div>
+</div>
+
+<main>
+
+<!-- INSCRIPTION -->
+<section id="registration" class="card hidden">
+<h3>Créer un compte</h3>
+<p class="muted">Entre un nom ou un pseudonyme pour commencer.</p>
+<input id="displayName" maxlength="40" placeholder="Nom ou pseudonyme">
+<button class="action" id="registerButton" onclick="registerUser()">Commencer</button>
+<p id="registerMessage" class="message"></p>
+</section>
+
+<div id="appContent" class="hidden">
+
+<!-- MESSAGES -->
+<section id="messagesPage" class="page">
+<div id="conversationPanel" class="card">
+<div class="topline">
+<h3>Messages</h3>
+<button class="plus" onclick="showNewConversation()">+</button>
+</div>
+<div class="tab-pills">
+<button id="pillActiveConvs" class="active-pill" onclick="switchConversationView('active')">Discussions</button>
+<button id="pillArchivedConvs" onclick="switchConversationView('archived')">Archives</button>
+</div>
+<p id="conversationSubtitle" class="muted">Tes conversations actives.</p>
+<div id="conversationList"></div>
+</div>
+
+<div id="newConversation" class="card hidden">
+<h3>Nouvelle conversation</h3>
+<p class="muted">Sélectionne un contact.</p>
+<div id="conversationContacts"></div>
+<button class="action secondary" onclick="hideNewConversation()">Annuler</button>
+</div>
+
+<div id="chatWindow" class="chat-screen hidden">
+<div class="chat-header">
+<button class="secondary" onclick="closeChat()">←</button>
+<div id="chatHeaderInfo" class="chat-header-info" onclick="handleChatHeaderClick()">
+<strong id="chatTitle">Conversation</strong>
+<small id="chatStatus" class="offline-text">Hors ligne</small>
+</div>
+<button class="secondary" id="toggleSelectModeBtn" onclick="toggleMessageSelectionMode()" title="Sélectionner des messages">☑</button>
+<button class="secondary" onclick="toggleArchiveCurrentConversation()" title="Archiver">📦</button>
+<button class="secondary" onclick="prepareAudioCall()" title="Appel audio">📞</button>
+</div>
+
+<div class="ephemeral-bar">
+<span>⏳ Messages éphémères :</span>
+<select id="ephemeralSelect" onchange="updateEphemeralDuration()">
+<option value="">Désactivé</option>
+<option value="86400">24 heures</option>
+<option value="604800">7 jours</option>
+</select>
+</div>
+
+<div id="messageSelectionBar" class="selection-bar hidden">
+<span id="selectedCountLabel">0 sélectionné(s)</span>
+<div class="selection-bar-actions">
+<button class="warn-btn small-btn" onclick="bulkMoveSelectedToTrash()">Corbeille</button>
+<button class="danger-btn small-btn" onclick="bulkDeleteSelectedPermanently()">Effacer</button>
+</div>
+</div>
+
+<div id="chatMessages" class="chat-messages">
+<div class="empty-chat">Aucun message pour l'instant.</div>
+</div>
+
+<div class="chat-input-area">
+<input id="messageInput" maxlength="2000" placeholder="Message..." autocomplete="off" oninput="handleTypingInput()">
+<button class="send-button" id="sendButton" onclick="sendMessage()">➤</button>
+</div>
+</div>
+</section>
+
+<!-- CONTACTS -->
+<section id="contactsPage" class="page hidden">
+<div class="card">
+<h3>Rechercher un utilisateur</h3>
+<input id="contactSearch" placeholder="Numéro MILLIA (8 chiffres)" oninput="filterContacts()">
+<div id="searchResults"></div>
+</div>
+
+<div class="card">
+<div class="topline">
+<h3>Contacts</h3>
+<button class="secondary" onclick="loadContacts()">Actualiser</button>
+</div>
+<div id="contactList"></div>
+</div>
+</section>
+
+<!-- CLAVIER -->
+<section id="keypadPage" class="page hidden">
+<div class="card">
+<h3>Clavier</h3>
+<p class="muted">Clique dans le numéro pour placer le curseur et corriger un chiffre.</p>
+<input id="dialNumber" class="big-number" inputmode="numeric" autocomplete="off" placeholder="Numéro MILLIA" oninput="syncDialFromInput()">
+
+<div class="keypad">
+<button type="button" onclick="addDigit('1')">1</button>
+<button type="button" onclick="addDigit('2')">2</button>
+<button type="button" onclick="addDigit('3')">3</button>
+<button type="button" onclick="addDigit('4')">4</button>
+<button type="button" onclick="addDigit('5')">5</button>
+<button type="button" onclick="addDigit('6')">6</button>
+<button type="button" onclick="addDigit('7')">7</button>
+<button type="button" onclick="addDigit('8')">8</button>
+<button type="button" onclick="addDigit('9')">9</button>
+<button type="button" onclick="addDigit('*')">*</button>
+<button type="button" onclick="addDigit('0')">0</button>
+<button type="button" onclick="addDigit('#')">#</button>
+</div>
+
+<button type="button" class="action success-btn" onclick="openKeypadSaveModal()">Enregistrer le contact</button>
+<button type="button" class="action" onclick="callDialContact()">Appeler</button>
+<p id="dialMessage" class="message"></p>
+</div>
+</section>
+
+<!-- APPELS & HISTORIQUE -->
+<section id="callsPage" class="page hidden">
+<section class="card" id="accountCard">
+<h3>Mon compte</h3>
+<p>Nom : <strong id="userName"></strong></p>
+<p>Mon numéro MILLIA : <strong id="userNumber"></strong></p>
+<p>Statut : <strong id="myPresenceText" style="color:#35df85">En ligne</strong></p>
+<div class="profile-edit-box">
+<label class="muted" for="editDisplayNameInput">Modifier mon nom :</label>
+<div class="profile-edit-row" style="margin-top:6px">
+<input id="editDisplayNameInput" maxlength="40" placeholder="Nouveau nom ou pseudonyme">
+<button class="success-btn small-btn" id="saveDisplayNameBtn" onclick="updateMyDisplayName()">Enregistrer</button>
+</div>
+<p id="profileEditMessage" class="message"></p>
+</div>
+<p class="muted">Service : MILLIA</p>
+</section>
+
+<div class="card">
+<div class="topline">
+<h3>Historique des appels</h3>
+<button class="secondary" onclick="loadCalls()">Actualiser</button>
+</div>
+<p class="muted">Appuie sur un appel pour rappeler ou envoyer un message.</p>
+<div id="callList"><p class="muted">Ton historique apparaîtra ici.</p></div>
+</div>
+</section>
+
+<!-- PARAMÈTRES (OUVERT VIA LE BOUTON ⋮) -->
+<section id="settingsPage" class="page hidden">
+<div class="card">
+<div class="topline">
+<h3>Paramètres</h3>
+<button class="secondary small-btn" onclick="closeSettingsScreen()">← Retour</button>
+</div>
+<p class="muted">Réglages des notifications, liste noire, corbeille et informations.</p>
+</div>
+
+<div class="card">
+<h3>Notifications</h3>
+<div class="setting-item">
+<div>
+<strong>Alertes de messages</strong>
+<small class="muted" style="display:block">Bannière et notification sur nouveau message</small>
+</div>
+<input type="checkbox" id="optNotifyMessages" onchange="updateSettingsFromUI()">
+</div>
+<div class="setting-item">
+<div>
+<strong>Alertes d'appels</strong>
+<small class="muted" style="display:block">Notifications appels entrants et manqués</small>
+</div>
+<input type="checkbox" id="optNotifyCalls" onchange="updateSettingsFromUI()">
+</div>
+<div class="setting-item">
+<div>
+<strong>Sonnerie</strong>
+<small class="muted" style="display:block">Bip sonore lors des appels</small>
+</div>
+<input type="checkbox" id="optSoundEnabled" onchange="updateSettingsFromUI()">
+</div>
+<div class="setting-item">
+<div>
+<strong>Vibration</strong>
+<small class="muted" style="display:block">Vibration sur notifications et appels</small>
+</div>
+<input type="checkbox" id="optVibrateEnabled" onchange="updateSettingsFromUI()">
+</div>
+<button class="action secondary" onclick="requestBrowserNotificationPermission()">Vérifier / Activer les notifications système</button>
+</div>
+
+<div class="card">
+<div class="topline">
+<h3>Liste noire (utilisateurs bloqués)</h3>
+<button class="secondary small-btn" id="btnRefreshBlocked" onclick="refreshBlockedListManual()">Actualiser</button>
+</div>
+<p class="muted">Les personnes bloquées ne peuvent ni t'écrire ni t'appeler.</p>
+<div id="blockedUsersList"><p class="muted">Aucun utilisateur bloqué.</p></div>
+</div>
+
+<div class="card">
+<div class="topline">
+<h3>Corbeille des messages</h3>
+<div style="display:flex;gap:6px">
+<button class="secondary small-btn" id="btnRefreshTrash" onclick="refreshTrashListManual()">Actualiser</button>
+<button class="danger-btn small-btn" onclick="emptyTrashCompletely()">Vider la corbeille</button>
+</div>
+</div>
+<p class="muted">Messages regroupés par contact : restaure, supprime ou vide la corbeille.</p>
+<div id="trashMessagesList"><p class="muted">La corbeille est vide.</p></div>
+</div>
+
+<section class="card" id="aboutSection">
+<h3>À propos de nous</h3>
+<p><strong>MILLIA</strong> est une application de messagerie et d'appels audio conçue pour offrir une communication simple, directe et rapide entre utilisateurs.</p>
+<p class="muted">Fonctions incluses : numéros MILLIA à 8 chiffres (60/61), messagerie instantanée avec accusés de réception, indicateur de saisie, messages éphémères, archivage, corbeille, liste noire et appels audio WebRTC.</p>
+<div class="about-signature">
+<strong>Daniel MUSAGHANYO</strong>
+<small class="muted" style="display:block">Ingénieur concepteur — MILLIA • Danrach Service</small>
+</div>
+</section>
+</section>
+
+<!-- ÉCRAN D'APPEL AUDIO -->
+<section id="audioCallScreen" class="card hidden call-screen">
+<h3 id="callTitle">Appel</h3>
+<div class="call-avatar">📞</div>
+<h2 id="callPerson">Contact</h2>
+<button type="button" id="toggleCallNameEditBtn" class="secondary small-btn" onclick="toggleCallNameEditor()">✏️ Modifier mon nom</button>
+<div id="callNameEditBox" class="call-name-edit-box hidden">
+<div class="call-name-edit-row">
+<input id="callDisplayNameInput" maxlength="40" placeholder="Mon nouveau nom">
+<button type="button" class="success-btn small-btn" id="saveCallDisplayNameBtn" onclick="saveDisplayNameFromCall()">OK</button>
+</div>
+<p id="callNameEditMessage" class="message" style="margin-top:6px"></p>
+</div>
+<p id="callStatus" class="muted">En attente...</p>
+
+<div id="incomingCallActions" class="call-actions hidden">
+<button class="accept-button" onclick="acceptAudioCall()">Accepter</button>
+<button class="reject-button" onclick="rejectAudioCall()">Refuser</button>
+</div>
+
+<button id="endCallButton" class="end-button hidden" onclick="endAudioCall()">Terminer l'appel</button>
+</section>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+
+</div>
+</main>
+
+<nav id="bottomNav" class="hidden">
+<button id="navMessages" class="active" onclick="showPage('messagesPage',this)">💬 Messages<span id="unreadBadge" class="nav-badge hidden">0</span></button>
+<button id="navContacts" onclick="showPage('contactsPage',this)">👥 Contacts</button>
+<button id="navKeypad" onclick="showPage('keypadPage',this)">🔢 Clavier</button>
+<button id="navCalls" onclick="showPage('callsPage',this)">📞 Appels<span id="missedCallsBadge" class="nav-badge hidden">0</span></button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+const MILLIA_URL = "https://hsecuvlgvqvmuhhlchkf.supabase.co";
+const MILLIA_KEY = "sb_publishable_tovKhVCKCzlDQ6JpsJNC9w_Dn9y6JY2";
+const MAX_MESSAGE_LENGTH = 2000;
+
+const DEFAULT_MILLIA_SETTINGS = {
+  notifyMessages: true,
+  notifyCalls: true,
+  soundEnabled: true,
+  vibrateEnabled: true
+};
+
+let milliaSettings = { ...DEFAULT_MILLIA_SETTINGS };
+
+let db = null;
+let currentUser = null;
+let currentProfile = null;
+let contacts = [];
+let localUnknownContacts = [];
+let contactNumbersMap = new Map();
+let blockedIds = new Set();
+let conversationViewMode = "active";
+let activeConversation = null;
+let activeContact = null;
+let currentConversationMessages = [];
+let messageSelectionMode = false;
+let selectedMessageIds = new Set();
+let remoteIsTyping = false;
+let typingStopTimer = null;
+let lastTypingSent = false;
+let lastMainPageId = "messagesPage";
+let selectedContactId = null;
+let selectedCallId = null;
+let dialValue = "";
+let searchTimer = null;
+let globalMessageChannel = null;
+let messagePollTimer = null;
+let incomingPollTimer = null;
+let presenceTimer = null;
+let sendingMessage = false;
+let unreadMessageCounts = new Map();
+let missedCallIds = new Set();
+let notifiedCallEvents = new Set();
+let seenMessageIds = new Set();
+let lastBannerData = null;
+let bannerTimer = null;
+let modalContext = null;
+
+/* VARIABLES APPELS */
+let peerConnection = null;
+let peerConnectionPromise = null;
+let localStream = null;
+let currentCall = null;
+let callSignalChannel = null;
+let callStatusChannel = null;
+let incomingCallChannel = null;
+let pendingCandidates = [];
+let pendingOffer = null;
+let remoteDescriptionReady = false;
+let callBusy = false;
+let incomingCallProcessing = false;
+let isCaller = false;
+let offerStarted = false;
+let offerProcessed = false;
+let ringtoneTimer = null;
+let vibrateTimer = null;
+let audioContext = null;
+
+const MILLIA_TURN_SERVER = {
+  urls: "",
+  username: "",
+  credential: ""
+};
+
+function compareNamesAlpha(a, b) {
+  return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" });
+}
+
+function buildRtcConfiguration() {
+  const iceServers = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ];
+  if (MILLIA_TURN_SERVER.urls) {
+    const turnEntry = { urls: MILLIA_TURN_SERVER.urls };
+    if (MILLIA_TURN_SERVER.username) turnEntry.username = MILLIA_TURN_SERVER.username;
+    if (MILLIA_TURN_SERVER.credential) turnEntry.credential = MILLIA_TURN_SERVER.credential;
+    iceServers.push(turnEntry);
+  }
+  return { iceServers };
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showToast(text) {
+  if (!text) return;
+  triggerNotification({ title: "Info", body: text, type: "call_info" });
+}
+
+/* CONTACTS LOCAUX (NUMÉROS HORS MILLIA) */
+function loadLocalUnknownContacts() {
+  try {
+    const key = currentUser ? ("millia_unknown_contacts_" + currentUser.id) : "millia_unknown_contacts";
+    const raw = localStorage.getItem(key);
+    localUnknownContacts = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(localUnknownContacts)) localUnknownContacts = [];
+  } catch (e) {
+    localUnknownContacts = [];
+  }
+}
+
+function saveLocalUnknownContacts() {
+  try {
+    const key = currentUser ? ("millia_unknown_contacts_" + currentUser.id) : "millia_unknown_contacts";
+    localStorage.setItem(key, JSON.stringify(localUnknownContacts));
+  } catch (e) {}
+}
+
+function saveUnknownContactLocally(number, name) {
+  const cleanNum = String(number || "").trim();
+  const cleanName = (name || "").trim() || ("Numéro " + cleanNum);
+  const existingIdx = localUnknownContacts.findIndex(item => item.phone_number === cleanNum);
+  const record = {
+    id: "local_" + cleanNum,
+    contact_id: null,
+    phone_number: cleanNum,
+    display_name: cleanName,
+    is_local_unknown: true,
+    created_at: new Date().toISOString()
+  };
+  if (existingIdx >= 0) localUnknownContacts[existingIdx] = record;
+  else localUnknownContacts.unshift(record);
+  saveLocalUnknownContacts();
+}
+
+function deleteLocalUnknownContact(recordId) {
+  localUnknownContacts = localUnknownContacts.filter(item => item.id !== recordId);
+  saveLocalUnknownContacts();
+}
+
+/* MODALE PROPRE : ENREGISTRER / SUPPRIMER (CHAT & CLAVIER) */
+function openContactSaveModal(ctx) {
+  modalContext = ctx;
+  const modal = document.getElementById("contactSaveModal");
+  const titleEl = document.getElementById("modalTitle");
+  const numEl = document.getElementById("modalNumberDisplay");
+  const nameInput = document.getElementById("modalContactNameInput");
+  const errEl = document.getElementById("modalErrorMsg");
+  const delBtn = document.getElementById("modalDeleteBtn");
+
+  titleEl.textContent = ctx.source === "keypad" ? "Enregistrer le numéro" : "Ajouter / Effacer";
+  numEl.textContent = ctx.number || "Numéro MILLIA";
+  nameInput.value = ctx.suggestedName || "";
+  errEl.textContent = "";
+  delBtn.textContent = ctx.source === "chat" && ctx.userId ? "Effacer discussion" : "Supprimer";
+
+  modal.classList.remove("hidden");
+  nameInput.focus();
+}
+
+function closeContactSaveModal() {
+  modalContext = null;
+  document.getElementById("contactSaveModal")?.classList.add("hidden");
+}
+
+async function confirmModalSaveContact() {
+  if (!modalContext) return;
+  const nameInput = document.getElementById("modalContactNameInput");
+  const errEl = document.getElementById("modalErrorMsg");
+  const saveBtn = document.getElementById("modalSaveBtn");
+  const cleanName = (nameInput.value || "").trim();
+
+  if (!cleanName) {
+    errEl.textContent = "Écris un nom pour ce contact.";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  errEl.textContent = "Enregistrement...";
+
+  try {
+    if (modalContext.source === "chat" && modalContext.userId) {
+      await addContact({ user_id: modalContext.userId, display_name: cleanName }, cleanName);
+      if (activeContact && activeContact.contact_id === modalContext.userId) {
+        activeContact.display_name = cleanName;
+        document.getElementById("chatTitle").textContent = cleanName;
+        updateChatHeaderUnknownStyle();
+      }
+      await loadConversations();
+      closeContactSaveModal();
+      showToast("Contact « " + cleanName + " » enregistré.");
+      return;
+    }
+
+    const cleanNum = String(modalContext.number || "").trim();
+    const user = await findUser(cleanNum);
+    if (user && (user.user_id || user.id)) {
+      await addContact(user, cleanName);
+      document.getElementById("dialMessage").textContent = "Contact MILLIA « " + cleanName + " » enregistré.";
+    } else {
+      saveUnknownContactLocally(cleanNum, cleanName);
+      renderContacts();
+      document.getElementById("dialMessage").textContent = "Numéro « " + cleanNum + " » enregistré.";
+    }
+    closeContactSaveModal();
+    showToast("Contact « " + cleanName + " » enregistré.");
+  } catch (e) {
+    errEl.textContent = e.message || "Erreur d'enregistrement.";
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+async function confirmModalDeleteContact() {
+  if (!modalContext) return;
+  const errEl = document.getElementById("modalErrorMsg");
+
+  try {
+    if (modalContext.source === "chat") {
+      if (modalContext.localId) {
+        deleteLocalUnknownContact(modalContext.localId);
+        renderContacts();
+      }
+      if (modalContext.conversationId && db) {
+        await toggleArchiveConversation(activeConversation, true);
+      }
+      closeContactSaveModal();
+      closeChat();
+      showToast("Discussion archivée / effacée.");
+      return;
+    }
+
+    const input = document.getElementById("dialNumber");
+    if (input) input.value = "";
+    dialValue = "";
+    document.getElementById("dialMessage").textContent = "Numéro supprimé.";
+    closeContactSaveModal();
+  } catch (e) {
+    errEl.textContent = e.message || "Erreur de suppression.";
+  }
+}
+
+function isUnknownChatUser(contact) {
+  if (!contact) return false;
+  const saved = contacts.some(c => c.contact_id === contact.contact_id);
+  const name = (contact.display_name || "").trim().toLowerCase();
+  return !saved || name === "utilisateur" || !name;
+}
+
+function updateChatHeaderUnknownStyle() {
+  const headerInfo = document.getElementById("chatHeaderInfo");
+  if (!headerInfo) return;
+  headerInfo.classList.toggle("unknown-user", isUnknownChatUser(activeContact));
+}
+
+async function handleChatHeaderClick() {
+  if (!activeContact || !currentUser) return;
+  if (!isUnknownChatUser(activeContact)) return;
+
+  let resolvedNumber = contactNumbersMap.get(activeContact.contact_id) || "";
+  if (!resolvedNumber && db) {
+    try {
+      const { data } = await db.rpc("get_millia_profile_summary", {
+        target_user_id: activeContact.contact_id
+      });
+      if (data && data.length && data[0].millia_number) {
+        resolvedNumber = data[0].millia_number;
+        contactNumbersMap.set(activeContact.contact_id, resolvedNumber);
+      }
+    } catch (e) {}
+  }
+  if (!resolvedNumber) {
+    resolvedNumber = resolveFixedMilliaNumber(null, activeContact.contact_id);
+  }
+
+  openContactSaveModal({
+    source: "chat",
+    userId: activeContact.contact_id,
+    conversationId: activeConversation?.id || null,
+    number: resolvedNumber,
+    suggestedName: ""
+  });
+}
+
+/* PARAMÈTRES LOCAUX & MENU ⋮ */
+function loadMilliaSettings() {
+  try {
+    const raw = localStorage.getItem("millia_settings");
+    if (raw) milliaSettings = { ...DEFAULT_MILLIA_SETTINGS, ...JSON.parse(raw) };
+  } catch (e) {
+    milliaSettings = { ...DEFAULT_MILLIA_SETTINGS };
+  }
+  syncSettingsToUI();
+  return milliaSettings;
+}
+
+function saveMilliaSettings() {
+  try { localStorage.setItem("millia_settings", JSON.stringify(milliaSettings)); } catch (e) {}
+}
+
+function syncSettingsToUI() {
+  const m = document.getElementById("optNotifyMessages");
+  const c = document.getElementById("optNotifyCalls");
+  const s = document.getElementById("optSoundEnabled");
+  const v = document.getElementById("optVibrateEnabled");
+  if (m) m.checked = !!milliaSettings.notifyMessages;
+  if (c) c.checked = !!milliaSettings.notifyCalls;
+  if (s) s.checked = !!milliaSettings.soundEnabled;
+  if (v) v.checked = !!milliaSettings.vibrateEnabled;
+}
+
+function updateSettingsFromUI() {
+  milliaSettings.notifyMessages = !!document.getElementById("optNotifyMessages").checked;
+  milliaSettings.notifyCalls = !!document.getElementById("optNotifyCalls").checked;
+  milliaSettings.soundEnabled = !!document.getElementById("optSoundEnabled").checked;
+  milliaSettings.vibrateEnabled = !!document.getElementById("optVibrateEnabled").checked;
+  saveMilliaSettings();
+}
+
+async function openSettingsScreen() {
+  if (currentCall || !currentUser) return;
+  const activePage = Array.from(document.querySelectorAll(".page")).find(p => !p.classList.contains("hidden") && p.id !== "settingsPage");
+  if (activePage) lastMainPageId = activePage.id;
+  const chat = document.getElementById("chatWindow");
+  if (chat && !chat.classList.contains("hidden")) closeChat();
+
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  document.getElementById("settingsPage").classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+
+  syncSettingsToUI();
+  await loadBlockedUsers();
+  await loadTrashMessages();
+}
+
+function closeSettingsScreen() {
+  const targetId = lastMainPageId || "messagesPage";
+  const navMap = {
+    messagesPage: document.getElementById("navMessages"),
+    contactsPage: document.getElementById("navContacts"),
+    keypadPage: document.getElementById("navKeypad"),
+    callsPage: document.getElementById("navCalls")
+  };
+  showPage(targetId, navMap[targetId] || document.getElementById("navMessages"));
+}
+
+async function refreshBlockedListManual() {
+  const btn = document.getElementById("btnRefreshBlocked");
+  if (btn) { btn.disabled = true; btn.textContent = "..."; }
+  await loadBlockedUsers();
+  if (btn) { btn.disabled = false; btn.textContent = "Actualiser"; }
+}
+
+async function refreshTrashListManual() {
+  const btn = document.getElementById("btnRefreshTrash");
+  if (btn) { btn.disabled = true; btn.textContent = "..."; }
+  await loadTrashMessages();
+  if (btn) { btn.disabled = false; btn.textContent = "Actualiser"; }
+}
+
+async function requestBrowserNotificationPermission() {
+  if (!("Notification" in window)) {
+    alert("Les notifications système ne sont pas supportées sur ce navigateur.");
+    return;
+  }
+  if (Notification.permission === "denied") {
+    alert("Les notifications sont bloquées (denied) pour ce site.");
+    return;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    alert("État des notifications système : " + perm);
+  } catch (e) {
+    alert("Impossible de demander la permission : " + e.message);
+  }
+}
+
+/* NUMERO VIRTUEL FIXE 8 CHIFFRES (60/61) */
+function isValidMilliaNumber8(val) {
+  return /^(60|61)[0-9]{6}$/.test(String(val || "").trim());
+}
+
+function resolveFixedMilliaNumber(profileOrNumber, fallbackId = "") {
+  if (profileOrNumber && typeof profileOrNumber === "object") {
+    if (isValidMilliaNumber8(profileOrNumber.millia_number)) {
+      return String(profileOrNumber.millia_number).trim();
+    }
+    fallbackId = profileOrNumber.id || profileOrNumber.contact_id || fallbackId;
+  } else if (isValidMilliaNumber8(profileOrNumber)) {
+    return String(profileOrNumber).trim();
+  }
+  const raw = String(fallbackId || "0");
+  let hash = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    hash ^= raw.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const unsigned = hash >>> 0;
+  const prefix = (unsigned % 2 === 0) ? "60" : "61";
+  const body6 = String(unsigned % 1000000).padStart(6, "0");
+  return prefix + body6;
+}
+
+function formatMilliaNumber(profile) {
+  return resolveFixedMilliaNumber(profile);
+}
+
+function getTotalUnreadMessages() {
+  let total = 0;
+  unreadMessageCounts.forEach(count => { total += Math.max(0, Number(count) || 0); });
+  return total;
+}
+
+function incrementUnreadMessage(conversationId, by = 1) {
+  if (!conversationId) return;
+  unreadMessageCounts.set(conversationId, (unreadMessageCounts.get(conversationId) || 0) + by);
+  updateUnreadBadge();
+}
+
+function clearUnreadMessage(conversationId) {
+  if (!conversationId) return;
+  unreadMessageCounts.delete(conversationId);
+  updateUnreadBadge();
+}
+
+function updateUnreadBadge() {
+  const badge = document.getElementById("unreadBadge");
+  if (!badge) return;
+  const total = getTotalUnreadMessages();
+  if (total > 0) {
+    badge.textContent = total > 99 ? "99+" : String(total);
+    badge.classList.remove("hidden");
+  } else {
+    badge.textContent = "0";
+    badge.classList.add("hidden");
+  }
+}
+
+function updateMissedCallsBadge() {
+  const badge = document.getElementById("missedCallsBadge");
+  if (!badge) return;
+  const count = missedCallIds.size;
+  if (count > 0) {
+    badge.textContent = String(count);
+    badge.classList.remove("hidden");
+  } else {
+    badge.textContent = "0";
+    badge.classList.add("hidden");
+  }
+}
+
+function triggerNotification({ title, body, type = "message", target = null, callId = null }) {
+  if (type === "message" && !milliaSettings.notifyMessages) return;
+  if ((type === "incoming_call" || type === "missed_call" || type === "call_info") && !milliaSettings.notifyCalls) return;
+
+  lastBannerData = { type, target, callId };
+  const banner = document.getElementById("inAppBanner");
+  banner.classList.toggle("missed-call", type === "missed_call");
+  document.getElementById("bannerSender").textContent = "MILLIA • " + title;
+  document.getElementById("bannerText").textContent = body || "";
+  banner.classList.remove("hidden");
+
+  if (milliaSettings.vibrateEnabled && navigator.vibrate) {
+    try { navigator.vibrate(type === "missed_call" || type === "incoming_call" ? [350, 200, 350] : 180); } catch (e) {}
+  }
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("MILLIA — " + title, { body: body || "" }); } catch (e) {}
+  }
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(hideBanner, 6000);
+}
+
+function hideBanner() {
+  document.getElementById("inAppBanner")?.classList.add("hidden");
+}
+
+async function handleBannerClick() {
+  hideBanner();
+  if (!lastBannerData) return;
+  if (lastBannerData.type === "missed_call") {
+    if (lastBannerData.callId) missedCallIds.delete(lastBannerData.callId);
+    updateMissedCallsBadge();
+    showPage("callsPage", document.getElementById("navCalls"));
+    return;
+  }
+  if (lastBannerData.target) {
+    showPage("messagesPage", document.getElementById("navMessages"));
+    await openConversation(lastBannerData.target);
+  }
+}
+
+function setConnectionIndicator(state) {
+  const el = document.getElementById("connection");
+  if (!el) return;
+  if (!navigator.onLine || state === "offline") {
+    el.textContent = "Pas de connexion";
+    el.style.color = "#ff5555";
+  } else if (state === "loading") {
+    el.textContent = "MILLIA — Chargement…";
+    el.style.color = "#ffcc55";
+  } else if (state === "connected") {
+    el.textContent = "Connecté ✓";
+    el.style.color = "#35df85";
+  } else {
+    el.textContent = "Pas de connexion";
+    el.style.color = "#ff5555";
+  }
+}
+
+function showPage(id, button) {
+  if (currentCall) return;
+  const chat = document.getElementById("chatWindow");
+  if (chat && !chat.classList.contains("hidden")) closeChat();
+
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  if (id !== "settingsPage") lastMainPageId = id;
+
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+
+  if (id === "callsPage") { missedCallIds.clear(); updateMissedCallsBadge(); loadCalls(); }
+  if (id === "messagesPage" && currentUser) loadConversations();
+  if (id === "contactsPage" && currentUser) loadContacts();
+}
+
+/* PRÉSENCE & TYPING */
+async function updateMyPresence(isOnline) {
+  if (!currentUser || !db) return;
+  try {
+    await db.from("profiles").update({ is_online: !!isOnline, last_seen: new Date().toISOString() }).eq("id", currentUser.id);
+    const myPres = document.getElementById("myPresenceText");
+    if (myPres) {
+      myPres.textContent = isOnline ? "En ligne" : "Hors ligne";
+      myPres.style.color = isOnline ? "#35df85" : "#9aacc5";
+    }
+  } catch (e) {}
+}
+
+function startPresenceHeartbeat() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  updateMyPresence(true);
+  presenceTimer = setInterval(() => {
+    if (currentUser && db && navigator.onLine) {
+      updateMyPresence(true);
+      if (activeContact && activeConversation) refreshChatHeaderStatus();
+    }
+  }, 15000);
+}
+
+async function sendTypingState(isTyping) {
+  if (!currentUser || !db || !activeConversation) return;
+  if (lastTypingSent === !!isTyping && !isTyping) return;
+  lastTypingSent = !!isTyping;
+  try {
+    await db.from("typing_status").upsert({
+      conversation_id: activeConversation.id,
+      user_id: currentUser.id,
+      is_typing: !!isTyping,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "conversation_id,user_id" });
+  } catch (e) {}
+}
+
+function handleTypingInput() {
+  const input = document.getElementById("messageInput");
+  if (input && input.value.trim().length > 0) {
+    sendTypingState(true);
+    if (typingStopTimer) clearTimeout(typingStopTimer);
+    typingStopTimer = setTimeout(() => sendTypingState(false), 2500);
+  } else {
+    if (typingStopTimer) clearTimeout(typingStopTimer);
+    sendTypingState(false);
+  }
+}
+
+async function refreshChatHeaderStatus() {
+  if (!activeContact || !db) return;
+  const statusEl = document.getElementById("chatStatus");
+  if (!statusEl) return;
+
+  if (activeContact.is_local_unknown) {
+    statusEl.textContent = "Numéro hors MILLIA";
+    statusEl.className = "offline-text";
+    return;
+  }
+
+  try {
+    if (activeConversation) {
+      const { data: typ } = await db.from("typing_status")
+        .select("is_typing,updated_at")
+        .eq("conversation_id", activeConversation.id)
+        .eq("user_id", activeContact.contact_id)
+        .maybeSingle();
+
+      if (typ && typ.is_typing && typ.updated_at && (Date.now() - new Date(typ.updated_at).getTime() < 6000)) {
+        remoteIsTyping = true;
+        statusEl.textContent = "En train d'écrire…";
+        statusEl.className = "typing-text";
+        return;
+      }
+    }
+
+    remoteIsTyping = false;
+    const { data } = await db.from("profiles")
+      .select("is_online,last_seen")
+      .eq("id", activeContact.contact_id)
+      .maybeSingle();
+
+    if (!data) {
+      statusEl.textContent = isUnknownChatUser(activeContact) ? "Appuyer pour enregistrer" : "Hors ligne";
+      statusEl.className = "offline-text";
+      return;
+    }
+
+    const lastSeenMs = data.last_seen ? new Date(data.last_seen).getTime() : 0;
+    const recentlyActive = lastSeenMs && (Date.now() - lastSeenMs < 45000);
+
+    if (data.is_online && recentlyActive) {
+      statusEl.textContent = "En ligne";
+      statusEl.className = "";
+    } else if (lastSeenMs) {
+      statusEl.textContent = "Vu à " + formatMessageTime(data.last_seen);
+      statusEl.className = "offline-text";
+    } else {
+      statusEl.textContent = "Hors ligne";
+      statusEl.className = "offline-text";
+    }
+  } catch (e) {}
+}
+
+/* INITIALISATION */
+async function initializeMillia() {
+  loadMilliaSettings();
+  setConnectionIndicator("loading");
+  try {
+    if (!window.supabase) throw new Error("La bibliothèque Supabase n'a pas pu être chargée.");
+    db = window.supabase.createClient(MILLIA_URL, MILLIA_KEY);
+
+    db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        currentUser = null;
+        currentProfile = null;
+        document.getElementById("appContent")?.classList.add("hidden");
+        document.getElementById("bottomNav")?.classList.add("hidden");
+        document.getElementById("headerMenuDots")?.classList.add("hidden");
+        document.getElementById("registration")?.classList.remove("hidden");
+      }
+    });
+
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+    if (data.session) {
+      currentUser = data.session.user;
+      await loadProfile();
+    } else {
+      document.getElementById("registration").classList.remove("hidden");
+      setConnectionIndicator(navigator.onLine ? "connected" : "offline");
+    }
+  } catch (e) {
+    setConnectionIndicator("error");
+    const regMsg = document.getElementById("registerMessage");
+    if (regMsg) regMsg.textContent = "Erreur : " + e.message;
+  }
+}
+
+async function registerUser() {
+  const name = document.getElementById("displayName").value.trim();
+  const button = document.getElementById("registerButton");
+  const msg = document.getElementById("registerMessage");
+  if (!name) { msg.textContent = "Entre un nom ou pseudonyme."; return; }
+  button.disabled = true;
+  msg.textContent = "Création du compte...";
+  setConnectionIndicator("loading");
+  try {
+    const { data, error } = await db.auth.signInAnonymously({ options: { data: { display_name: name } } });
+    if (error) throw error;
+    currentUser = data.user;
+    await loadProfile();
+  } catch (e) {
+    setConnectionIndicator("error");
+    msg.textContent = "Erreur : " + e.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadProfile() {
+  setConnectionIndicator("loading");
+  loadLocalUnknownContacts();
+
+  let profile = null;
+  for (let i = 0; i < 6; i++) {
+    const { data, error } = await db.from("profiles").select("id,display_name,millia_number").eq("id", currentUser.id).maybeSingle();
+    if (error) throw error;
+    if (data) { profile = data; break; }
+    await wait(800);
+  }
+  if (!profile) throw new Error("Profil introuvable.");
+
+  currentProfile = profile;
+  document.getElementById("userName").textContent = profile.display_name;
+  document.getElementById("userNumber").textContent = formatMilliaNumber(profile);
+  const editInput = document.getElementById("editDisplayNameInput");
+  if (editInput) editInput.value = profile.display_name || "";
+
+  document.getElementById("registration").classList.add("hidden");
+  document.getElementById("appContent").classList.remove("hidden");
+  document.getElementById("bottomNav").classList.remove("hidden");
+  document.getElementById("headerMenuDots").classList.remove("hidden");
+
+  setConnectionIndicator(navigator.onLine ? "connected" : "offline");
+  startPresenceHeartbeat();
+  await loadBlockedUsers();
+  await loadContacts();
+  await loadConversations();
+  await loadCalls();
+  subscribeToGlobalMessages();
+  subscribeToIncomingCalls();
+  await checkMissedIncomingCalls();
+  startBackgroundPolling();
+}
+
+async function updateMyDisplayName() {
+  if (!currentUser || !db) return;
+  const input = document.getElementById("editDisplayNameInput");
+  const btn = document.getElementById("saveDisplayNameBtn");
+  const msg = document.getElementById("profileEditMessage");
+  const nextName = (input?.value || "").trim();
+  if (!nextName) { if (msg) msg.textContent = "Entre un nom valide."; return; }
+  if (btn) btn.disabled = true;
+  if (msg) msg.textContent = "Enregistrement...";
+  try {
+    const { data, error } = await db.from("profiles").update({ display_name: nextName }).eq("id", currentUser.id).select("id,display_name,millia_number").single();
+    if (error) throw error;
+    currentProfile = data;
+    document.getElementById("userName").textContent = data.display_name;
+    document.getElementById("userNumber").textContent = formatMilliaNumber(data);
+    if (msg) msg.textContent = "Nom mis à jour ✓";
+  } catch (e) {
+    if (msg) msg.textContent = "Erreur : " + e.message;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function toggleCallNameEditor() {
+  const box = document.getElementById("callNameEditBox");
+  const input = document.getElementById("callDisplayNameInput");
+  const msg = document.getElementById("callNameEditMessage");
+  if (!box) return;
+  const isOpening = box.classList.contains("hidden");
+  box.classList.toggle("hidden", !isOpening);
+  if (msg) msg.textContent = "";
+  if (isOpening && input) { input.value = currentProfile?.display_name || ""; input.focus(); }
+}
+
+async function saveDisplayNameFromCall() {
+  const callInput = document.getElementById("callDisplayNameInput");
+  const accountInput = document.getElementById("editDisplayNameInput");
+  const callBtn = document.getElementById("saveCallDisplayNameBtn");
+  const callMsg = document.getElementById("callNameEditMessage");
+  const nextName = (callInput?.value || "").trim();
+  if (!nextName) { if (callMsg) callMsg.textContent = "Entre un nom valide."; return; }
+  if (callBtn) callBtn.disabled = true;
+  if (accountInput) accountInput.value = nextName;
+  await updateMyDisplayName();
+  if (callMsg) callMsg.textContent = document.getElementById("profileEditMessage")?.textContent || "Nom mis à jour ✓";
+  if (callBtn) callBtn.disabled = false;
+}
+
+function startBackgroundPolling() {
+  if (incomingPollTimer) clearInterval(incomingPollTimer);
+  incomingPollTimer = setInterval(async () => {
+    if (!currentUser || !db || !navigator.onLine) return;
+    if (!currentCall) {
+      await checkMissedIncomingCalls();
+      await checkRecentMissedCallsAlerts();
+    }
+    if (!activeConversation) await checkNewIncomingMessages();
+  }, 3000);
+}
+
+/* LISTE NOIRE */
+async function loadBlockedUsers() {
+  if (!currentUser || !db) return;
+  const listEl = document.getElementById("blockedUsersList");
+  try {
+    const { data, error } = await db.from("blocked_users").select("id,blocked_id,created_at").eq("blocker_id", currentUser.id).order("created_at", { ascending: false });
+    if (error) throw error;
+    blockedIds = new Set((data || []).map(row => row.blocked_id));
+    if (!listEl) return;
+    listEl.replaceChildren();
+    if (!data || !data.length) { listEl.innerHTML = '<p class="muted">Aucun utilisateur bloqué.</p>'; return; }
+    for (const item of data) {
+      const personName = await resolvePersonName(item.blocked_id);
+      const personNum = contactNumbersMap.get(item.blocked_id) || resolveFixedMilliaNumber(null, item.blocked_id);
+      const row = document.createElement("div"); row.className = "row";
+      const main = document.createElement("div"); main.className = "row-main";
+      const info = document.createElement("div");
+      const strong = document.createElement("strong"); strong.textContent = personName;
+      const small = document.createElement("small"); small.textContent = personNum + " • Bloqué";
+      info.append(strong, small);
+      const unbtn = document.createElement("button"); unbtn.className = "secondary small-btn"; unbtn.textContent = "Débloquer";
+      unbtn.onclick = async (e) => { e.stopPropagation(); await toggleBlockUser(item.blocked_id, personName); };
+      main.append(info, unbtn); row.append(main); listEl.appendChild(row);
+    }
+  } catch (e) { if (listEl) listEl.textContent = "Erreur liste noire : " + e.message; }
+}
+
+async function toggleBlockUser(targetId, targetName = "Utilisateur") {
+  if (!currentUser || !db || !targetId || targetId === currentUser.id) return;
+  try {
+    if (blockedIds.has(targetId)) {
+      const { error } = await db.from("blocked_users").delete().eq("blocker_id", currentUser.id).eq("blocked_id", targetId);
+      if (error) throw error;
+      showToast(targetName + " retiré de la liste noire.");
+    } else {
+      if (!confirm("Bloquer " + targetName + " ?")) return;
+      const { error } = await db.from("blocked_users").insert({ blocker_id: currentUser.id, blocked_id: targetId });
+      if (error && error.code !== "23505") throw error;
+      showToast(targetName + " ajouté à la liste noire.");
+    }
+    await loadBlockedUsers();
+    renderContacts();
+  } catch (e) { alert("Erreur de blocage : " + e.message); }
+}
+
+/* CONTACTS */
+async function resolveUserByAnyNumber(number) {
+  const clean = String(number || "").trim();
+  if (!clean) return null;
+  const { data, error } = await db.rpc("find_millia_user", { search_number: clean });
+  if (!error && data && data.length) return data[0];
+  const { data: prof, error: profErr } = await db.from("profiles").select("id,display_name,millia_number").eq("millia_number", clean).maybeSingle();
+  if (!profErr && prof) return { user_id: prof.id, display_name: prof.display_name, millia_number: prof.millia_number };
+  return null;
+}
+
+async function findUser(number) { return await resolveUserByAnyNumber(number); }
+
+async function addContact(user, localName) {
+  const targetId = user.user_id || user.id;
+  if (!targetId) throw new Error("Identifiant utilisateur introuvable.");
+  if (targetId === currentUser.id) throw new Error("Tu ne peux pas t'ajouter toi-même.");
+  const { error } = await db.from("contacts").insert({ owner_id: currentUser.id, contact_id: targetId, display_name: localName });
+  if (error) {
+    if (error.code === "23505") {
+      const { error: updErr } = await db.from("contacts").update({ display_name: localName }).eq("owner_id", currentUser.id).eq("contact_id", targetId);
+      if (updErr) throw new Error(updErr.message);
+    } else {
+      throw new Error(error.message || "Ajout refusé.");
+    }
+  }
+  await loadContacts();
+}
+
+async function deleteContact(contactId, contactName) {
+  if (!currentUser || !db || !contactId) return;
+  if (!confirm("Supprimer le contact « " + contactName + " » ?")) return;
+  try {
+    const { error } = await db.from("contacts").delete().eq("owner_id", currentUser.id).eq("contact_id", contactId);
+    if (error) throw error;
+    if (selectedContactId === contactId) selectedContactId = null;
+    await loadContacts();
+  } catch (e) { alert("Impossible de supprimer : " + e.message); }
+}
+
+async function loadContacts() {
+  const list = document.getElementById("contactList");
+  list.textContent = "Chargement...";
+  loadLocalUnknownContacts();
+  try {
+    const { data, error } = await db.from("contacts")
+      .select("contact_id,display_name,created_at")
+      .eq("owner_id", currentUser.id)
+      .order("display_name", { ascending: true });
+    if (error) throw error;
+    contacts = data || [];
+    const ids = contacts.map(c => c.contact_id).filter(Boolean);
+    contactNumbersMap = new Map();
+    if (ids.length) {
+      const { data: profs } = await db.from("profiles").select("id,millia_number").in("id", ids);
+      (profs || []).forEach(p => contactNumbersMap.set(p.id, resolveFixedMilliaNumber(p, p.id)));
+    }
+    renderContacts();
+  } catch (e) { list.textContent = "Erreur : " + e.message; }
+}
+
+async function copyContactNumber(numberText) {
+  if (!numberText) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(numberText);
+    showToast("Numéro " + numberText + " copié.");
+  } catch (e) { alert("Numéro : " + numberText); }
+}
+
+function renderContacts() {
+  const list = document.getElementById("contactList");
+  list.replaceChildren();
+  if (!contacts.length && !localUnknownContacts.length) { list.textContent = "Aucun contact enregistré."; return; }
+
+  const sortedContacts = [...contacts].sort((a, b) => compareNamesAlpha(a.display_name, b.display_name));
+  const sortedLocal = [...localUnknownContacts].sort((a, b) => compareNamesAlpha(a.display_name, b.display_name));
+
+  sortedContacts.forEach(c => {
+    const isBlocked = blockedIds.has(c.contact_id);
+    const contactNumber = contactNumbersMap.get(c.contact_id) || resolveFixedMilliaNumber(c, c.contact_id);
+    const row = document.createElement("div"); row.className = "row";
+    const main = document.createElement("div"); main.className = "row-main";
+    const info = document.createElement("div");
+    const name = document.createElement("strong"); name.textContent = c.display_name;
+    const sub = document.createElement("small"); sub.textContent = isBlocked ? contactNumber + " • Dans la liste noire" : contactNumber + " • Appuyer pour options";
+    info.append(name, sub);
+    main.appendChild(info);
+
+    const details = document.createElement("div");
+    details.className = selectedContactId === c.contact_id ? "" : "hidden";
+
+    const numBar = document.createElement("div"); numBar.className = "contact-number-bar";
+    const numLabel = document.createElement("span"); numLabel.className = "contact-number-text"; numLabel.textContent = "N° MILLIA : " + contactNumber;
+    const copyBtn = document.createElement("button"); copyBtn.className = "secondary small-btn"; copyBtn.textContent = "Copier";
+    copyBtn.onclick = async (e) => { e.stopPropagation(); await copyContactNumber(contactNumber); };
+    numBar.append(numLabel, copyBtn);
+
+    const actions = document.createElement("div"); actions.className = "quick-actions";
+    const btnMsg = document.createElement("button"); btnMsg.textContent = "💬 Message";
+    btnMsg.onclick = async (e) => { e.stopPropagation(); showPage("messagesPage", document.getElementById("navMessages")); await openConversation(c); };
+    const btnCall = document.createElement("button"); btnCall.className = "success-btn"; btnCall.textContent = "📞 Appeler";
+    btnCall.onclick = async (e) => { e.stopPropagation(); await startDirectCallWithContact(c); };
+    const btnBlock = document.createElement("button"); btnBlock.className = isBlocked ? "secondary" : "warn-btn"; btnBlock.textContent = isBlocked ? "✓ Débloquer" : "🚫 Bloquer";
+    btnBlock.onclick = async (e) => { e.stopPropagation(); await toggleBlockUser(c.contact_id, c.display_name); };
+    const btnDel = document.createElement("button"); btnDel.className = "danger-btn"; btnDel.textContent = "🗑 Supprimer";
+    btnDel.onclick = async (e) => { e.stopPropagation(); await deleteContact(c.contact_id, c.display_name); };
+    actions.append(btnMsg, btnCall, btnBlock, btnDel);
+    details.append(numBar, actions);
+
+    main.onclick = () => { selectedContactId = (selectedContactId === c.contact_id) ? null : c.contact_id; renderContacts(); };
+    row.append(main, details); list.appendChild(row);
+  });
+
+  sortedLocal.forEach(item => {
+    const row = document.createElement("div"); row.className = "row";
+    const main = document.createElement("div"); main.className = "row-main";
+    const info = document.createElement("div");
+    const name = document.createElement("strong"); name.textContent = item.display_name;
+    const sub = document.createElement("small"); sub.textContent = item.phone_number + " • Numéro hors MILLIA";
+    info.append(name, sub);
+    const badge = document.createElement("span"); badge.className = "badge"; badge.style.background = "#263b5c"; badge.textContent = "Local";
+    main.append(info, badge);
+    main.onclick = () => openContactSaveModal({ source: "keypad", number: item.phone_number, suggestedName: item.display_name, localId: item.id });
+    row.append(main); list.appendChild(row);
+  });
+}
+
+async function startDirectCallWithContact(contact) {
+  if (!contact || !currentUser) return;
+  if (contact.is_local_unknown) { alert("Ce numéro (" + contact.phone_number + ") n'est pas inscrit sur MILLIA."); return; }
+  if (blockedIds.has(contact.contact_id)) { alert("Ce contact est dans ta liste noire."); return; }
+  try {
+    const conv = await getOrCreateConversation(contact.contact_id);
+    activeContact = contact;
+    activeConversation = conv;
+    await prepareAudioCall();
+  } catch (e) { alert("Impossible d'appeler : " + e.message); }
+}
+
+async function filterContacts() {
+  const query = document.getElementById("contactSearch").value.trim();
+  const results = document.getElementById("searchResults");
+  clearTimeout(searchTimer);
+  results.replaceChildren();
+  if (!query) return;
+
+  const loading = document.createElement("p"); loading.className = "muted"; loading.textContent = "Recherche...";
+  results.appendChild(loading);
+
+  searchTimer = setTimeout(async () => {
+    try {
+      const user = await findUser(query);
+      results.replaceChildren();
+      if (!user) {
+        const p = document.createElement("p"); p.className = "muted"; p.textContent = "Aucun utilisateur MILLIA trouvé pour « " + query + " ».";
+        results.appendChild(p);
+        return;
+      }
+      const targetId = user.user_id || user.id;
+      const displayNum = resolveFixedMilliaNumber(user, targetId);
+      const saved = contacts.find(c => c.contact_id === targetId);
+      const row = document.createElement("div"); row.className = "row";
+      const main = document.createElement("div"); main.className = "row-main";
+      const info = document.createElement("div");
+      const name = document.createElement("strong"); name.textContent = user.display_name;
+      const number = document.createElement("small"); number.textContent = "Numéro MILLIA : " + displayNum;
+      info.append(name, number); main.appendChild(info); row.appendChild(main);
+
+      if (saved) {
+        const status = document.createElement("small"); status.textContent = " ✓ Déjà dans les contacts"; status.style.color = "#35df85";
+        info.appendChild(status);
+        main.onclick = async () => { showPage("messagesPage", document.getElementById("navMessages")); await openConversation(saved); };
+      } else {
+        const button = document.createElement("button"); button.className = "action"; button.textContent = "Ajouter aux contacts";
+        button.onclick = async (e) => {
+          e.stopPropagation(); button.disabled = true;
+          try { await addContact(user, user.display_name); await filterContacts(); }
+          catch (err) { alert("Impossible d'ajouter : " + err.message); button.disabled = false; }
+        };
+        row.appendChild(button);
+      }
+      results.appendChild(row);
+    } catch (e) { results.textContent = "Erreur : " + e.message; }
+  }, 350);
+}
+
+/* CONVERSATIONS, ARCHIVAGE, ÉPHÉMÈRES, SÉLECTION & CORBEILLE */
+function switchConversationView(mode) {
+  conversationViewMode = mode;
+  document.getElementById("pillActiveConvs").classList.toggle("active-pill", mode === "active");
+  document.getElementById("pillArchivedConvs").classList.toggle("active-pill", mode === "archived");
+  document.getElementById("conversationSubtitle").textContent = mode === "archived" ? "Conversations archivées." : "Tes conversations actives.";
+  loadConversations();
+}
+
+function isConversationArchivedForMe(conversation) {
+  if (!conversation || !currentUser) return false;
+  return conversation.user_one === currentUser.id ? !!conversation.archived_by_one : !!conversation.archived_by_two;
+}
+
+async function toggleArchiveConversation(conversation, forceArchive = null) {
+  if (!conversation || !currentUser || !db) return;
+  const currentlyArchived = isConversationArchivedForMe(conversation);
+  const nextVal = forceArchive !== null ? !!forceArchive : !currentlyArchived;
+  const field = conversation.user_one === currentUser.id ? "archived_by_one" : "archived_by_two";
+  try {
+    const { data, error } = await db.from("conversations").update({ [field]: nextVal }).eq("id", conversation.id).select().single();
+    if (error) throw error;
+    if (activeConversation && activeConversation.id === conversation.id) activeConversation = data;
+    await loadConversations();
+  } catch (e) { alert("Erreur d'archivage : " + e.message); }
+}
+
+async function toggleArchiveCurrentConversation() {
+  if (!activeConversation) return;
+  const currentlyArchived = isConversationArchivedForMe(activeConversation);
+  await toggleArchiveConversation(activeConversation, !currentlyArchived);
+  showToast(!currentlyArchived ? "Conversation archivée." : "Conversation désarchivée.");
+}
+
+async function updateEphemeralDuration() {
+  if (!activeConversation || !db) return;
+  const raw = document.getElementById("ephemeralSelect").value;
+  const seconds = raw ? parseInt(raw, 10) : null;
+  try {
+    const { data, error } = await db.from("conversations").update({ ephemeral_seconds: seconds }).eq("id", activeConversation.id).select().single();
+    if (error) throw error;
+    activeConversation = data;
+  } catch (e) { alert("Erreur messages éphémères : " + e.message); }
+}
+
+function toggleMessageSelectionMode() {
+  messageSelectionMode = !messageSelectionMode;
+  selectedMessageIds.clear();
+  document.getElementById("messageSelectionBar").classList.toggle("hidden", !messageSelectionMode);
+  document.getElementById("toggleSelectModeBtn").style.background = messageSelectionMode ? "#087cff" : "#263b5c";
+  updateSelectedCountLabel();
+  renderMessages(currentConversationMessages);
+}
+
+function updateSelectedCountLabel() {
+  const lbl = document.getElementById("selectedCountLabel");
+  if (lbl) lbl.textContent = selectedMessageIds.size + " sélectionné(s)";
+}
+
+function toggleSingleMessageCheck(messageId, checked) {
+  if (!messageId) return;
+  if (checked) selectedMessageIds.add(messageId); else selectedMessageIds.delete(messageId);
+  updateSelectedCountLabel();
+}
+
+async function bulkMoveSelectedToTrash() {
+  if (!selectedMessageIds.size) { alert("Coche d'abord au moins un message."); return; }
+  const ids = Array.from(selectedMessageIds);
+  try {
+    const { error } = await db.from("messages").update({ deleted_at: new Date().toISOString(), deleted_by: currentUser.id }).in("id", ids);
+    if (error) throw error;
+    selectedMessageIds.clear(); messageSelectionMode = false;
+    document.getElementById("messageSelectionBar").classList.add("hidden");
+    document.getElementById("toggleSelectModeBtn").style.background = "#263b5c";
+    await loadMessages();
+  } catch (e) { alert("Erreur envoi corbeille : " + e.message); }
+}
+
+async function bulkDeleteSelectedPermanently() {
+  if (!selectedMessageIds.size) { alert("Coche d'abord au moins un message."); return; }
+  if (!confirm("Effacer définitivement les " + selectedMessageIds.size + " message(s) sélectionné(s) ?")) return;
+  const ids = Array.from(selectedMessageIds);
+  try {
+    const { error } = await db.from("messages").delete().in("id", ids);
+    if (error) throw error;
+    selectedMessageIds.clear(); messageSelectionMode = false;
+    document.getElementById("messageSelectionBar").classList.add("hidden");
+    document.getElementById("toggleSelectModeBtn").style.background = "#263b5c";
+    await loadMessages();
+  } catch (e) { alert("Erreur suppression : " + e.message); }
+}
+
+function showNewConversation() { document.getElementById("newConversation").classList.remove("hidden"); renderConversationContacts(); }
+function hideNewConversation() { document.getElementById("newConversation").classList.add("hidden"); }
+
+function renderConversationContacts() {
+  const list = document.getElementById("conversationContacts");
+  list.replaceChildren();
+  if (!contacts.length) { list.textContent = "Ajoute d'abord des contacts MILLIA."; return; }
+  const sortedContacts = [...contacts].sort((a, b) => compareNamesAlpha(a.display_name, b.display_name));
+  sortedContacts.forEach(contact => {
+    const row = document.createElement("div"); row.className = "row";
+    const main = document.createElement("div"); main.className = "row-main";
+    const info = document.createElement("div");
+    const name = document.createElement("strong"); name.textContent = contact.display_name;
+    const description = document.createElement("small"); description.textContent = blockedIds.has(contact.contact_id) ? "Utilisateur bloqué" : "Démarrer la discussion";
+    info.append(name, description); main.appendChild(info);
+    main.onclick = async () => { hideNewConversation(); await openConversation(contact); };
+    row.appendChild(main); list.appendChild(row);
+  });
+}
+
+async function openConversation(contact) {
+  if (!contact || !currentUser) return;
+  if (contact.is_local_unknown) {
+    openContactSaveModal({ source: "keypad", number: contact.phone_number, suggestedName: contact.display_name, localId: contact.id });
+    return;
+  }
+  removeMessagePoll();
+  activeContact = contact;
+  activeConversation = null;
+  messageSelectionMode = false;
+  selectedMessageIds.clear();
+  document.getElementById("messageSelectionBar").classList.add("hidden");
+  document.getElementById("toggleSelectModeBtn").style.background = "#263b5c";
+
+  document.getElementById("conversationPanel").classList.add("hidden");
+  document.getElementById("chatWindow").classList.remove("hidden");
+  document.getElementById("chatTitle").textContent = contact.display_name;
+  updateChatHeaderUnknownStyle();
+  document.getElementById("chatStatus").textContent = "Chargement...";
+  document.getElementById("chatStatus").className = "offline-text";
+  document.getElementById("chatMessages").innerHTML = '<div class="empty-chat">Chargement des messages...</div>';
+
+  try {
+    const conversation = await getOrCreateConversation(contact.contact_id);
+    if (!activeContact || activeContact.contact_id !== contact.contact_id) return;
+    activeConversation = conversation;
+    clearUnreadMessage(conversation.id);
+    const ephSelect = document.getElementById("ephemeralSelect");
+    if (ephSelect) ephSelect.value = conversation.ephemeral_seconds ? String(conversation.ephemeral_seconds) : "";
+    await refreshChatHeaderStatus();
+    await loadMessages();
+    startMessagePoll(conversation.id);
+  } catch (e) {
+    document.getElementById("chatStatus").textContent = "Erreur";
+    alert("Impossible d'ouvrir la conversation : " + e.message);
+  }
+}
+
+async function getOrCreateConversation(otherId) {
+  const userOne = currentUser.id < otherId ? currentUser.id : otherId;
+  const userTwo = currentUser.id < otherId ? otherId : currentUser.id;
+  const { data: existing, error: searchError } = await db.from("conversations").select("*").eq("user_one", userOne).eq("user_two", userTwo).maybeSingle();
+  if (searchError) throw searchError;
+  if (existing) return existing;
+  const { data, error } = await db.from("conversations").insert({ user_one: userOne, user_two: userTwo }).select().single();
+  if (!error) return data;
+  if (error.code === "23505") {
+    const { data: retry, error: retryError } = await db.from("conversations").select("*").eq("user_one", userOne).eq("user_two", userTwo).maybeSingle();
+    if (retryError) throw retryError;
+    if (retry) return retry;
+  }
+  throw error;
+}
+
+async function loadConversations() {
+  if (!currentUser || !db) return;
+  const list = document.getElementById("conversationList");
+  try {
+    const { data, error } = await db.from("conversations").select("*").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`).order("created_at", { ascending: false });
+    if (error) throw error;
+    const allConvs = data || [];
+    const nextUnreadMap = new Map();
+
+    for (const conv of allConvs) {
+      const { data: unreadRows } = await db.from("messages").select("id,expires_at").eq("conversation_id", conv.id).neq("sender_id", currentUser.id).is("deleted_at", null).is("read_at", null);
+      const nowMs = Date.now();
+      const validUnread = (unreadRows || []).filter(m => !m.expires_at || new Date(m.expires_at).getTime() > nowMs);
+      if (validUnread.length > 0) nextUnreadMap.set(conv.id, validUnread.length);
+    }
+    unreadMessageCounts = nextUnreadMap;
+    updateUnreadBadge();
+
+    const filtered = allConvs.filter(conv => conversationViewMode === "archived" ? isConversationArchivedForMe(conv) : !isConversationArchivedForMe(conv));
+    list.replaceChildren();
+    if (!filtered.length) {
+      list.textContent = conversationViewMode === "archived" ? "Aucune conversation archivée." : "Aucune conversation pour le moment.";
+      return;
+    }
+
+    for (const conversation of filtered) {
+      const otherId = conversation.user_one === currentUser.id ? conversation.user_two : conversation.user_one;
+      const contact = contacts.find(c => c.contact_id === otherId);
+      let displayName = contact ? contact.display_name : null;
+      if (!displayName) {
+        const { data: prof } = await db.from("profiles").select("display_name").eq("id", otherId).maybeSingle();
+        displayName = prof ? prof.display_name : "Utilisateur";
+      }
+      const displayContact = { contact_id: otherId, display_name: displayName };
+
+      const { data: lastMsgArr } = await db.from("messages").select("id,content,sender_id,created_at,deleted_at,expires_at").eq("conversation_id", conversation.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(5);
+      const nowMs = Date.now();
+      const validMsgs = (lastMsgArr || []).filter(m => !m.expires_at || new Date(m.expires_at).getTime() > nowMs);
+      const lastMsg = validMsgs.length ? validMsgs[0] : null;
+      const unreadCount = unreadMessageCounts.get(conversation.id) || 0;
+
+      const row = document.createElement("div"); row.className = "row";
+      const main = document.createElement("div"); main.className = "row-main";
+      const info = document.createElement("div");
+      const name = document.createElement("strong"); name.textContent = displayContact.display_name;
+      const description = document.createElement("small");
+      description.textContent = lastMsg ? ((lastMsg.sender_id === currentUser.id ? "Moi : " : "") + (lastMsg.content || "")) : "Appuyer pour écrire";
+      info.append(name, description); main.appendChild(info);
+
+      if (unreadCount > 0) {
+        const b = document.createElement("span"); b.className = "badge"; b.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        main.appendChild(b);
+      }
+
+      const archBtn = document.createElement("button"); archBtn.className = "secondary small-btn";
+      archBtn.textContent = conversationViewMode === "archived" ? "Désarchiver" : "Archiver";
+      archBtn.onclick = async (e) => { e.stopPropagation(); await toggleArchiveConversation(conversation); };
+
+      main.onclick = () => openConversation(displayContact);
+      row.append(main, archBtn); list.appendChild(row);
+    }
+  } catch (e) { list.textContent = "Erreur : " + e.message; }
+}
+
+function formatMessageTime(dateValue) {
+  if (!dateValue) return "";
+  return new Date(dateValue).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function getReceiptLabel(message) {
+  if (message.sender_id !== currentUser.id) return "";
+  if (message.read_at || message.delivered_at) return "✓✓";
+  return "✓";
+}
+
+function renderMessages(messages) {
+  currentConversationMessages = messages || [];
+  const container = document.getElementById("chatMessages");
+  container.replaceChildren();
+  const nowMs = Date.now();
+  const visibleMessages = currentConversationMessages.filter(m => !m.deleted_at && (!m.expires_at || new Date(m.expires_at).getTime() > nowMs));
+  if (!visibleMessages.length) { container.innerHTML = '<div class="empty-chat">Aucun message. Écris le premier message !</div>'; return; }
+
+  visibleMessages.forEach(message => {
+    if (message.id) seenMessageIds.add(message.id);
+    const isMine = message.sender_id === currentUser.id;
+    const wrap = document.createElement("div"); wrap.className = "message-row-wrap" + (isMine ? " mine" : "");
+    if (messageSelectionMode) {
+      const chk = document.createElement("input"); chk.type = "checkbox"; chk.className = "msg-checkbox";
+      chk.checked = selectedMessageIds.has(message.id);
+      chk.onchange = () => toggleSingleMessageCheck(message.id, chk.checked);
+      wrap.appendChild(chk);
+    }
+    const line = document.createElement("div"); line.className = "message-line" + (isMine ? " mine" : "");
+    const bubble = document.createElement("div"); bubble.className = "bubble"; bubble.textContent = message.content || "";
+    const meta = document.createElement("div"); meta.className = "message-meta";
+    const time = document.createElement("span"); time.textContent = formatMessageTime(message.created_at); meta.appendChild(time);
+    if (message.expires_at) { const ephSpan = document.createElement("span"); ephSpan.textContent = "⏳"; meta.appendChild(ephSpan); }
+    if (isMine) {
+      const receipt = document.createElement("span"); receipt.textContent = getReceiptLabel(message);
+      receipt.className = message.read_at ? "receipt-read" : (message.delivered_at ? "receipt-delivered" : "");
+      meta.appendChild(receipt);
+    }
+    const delBtn = document.createElement("button"); delBtn.className = "msg-del-btn"; delBtn.textContent = "🗑";
+    delBtn.onclick = async (e) => { e.stopPropagation(); await moveMessageToTrash(message.id); };
+    meta.appendChild(delBtn);
+    line.append(bubble, meta); wrap.appendChild(line); container.appendChild(wrap);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+async function markMessagesAsDeliveredAndRead(messages) {
+  if (!currentUser || !db || !messages || !messages.length) return;
+  const nowIso = new Date().toISOString();
+  const incomingIds = messages.filter(m => m.sender_id !== currentUser.id && !m.deleted_at).map(m => m.id);
+  if (!incomingIds.length) return;
+  try {
+    await db.from("messages").update({ delivered_at: nowIso, read_at: nowIso }).in("id", incomingIds).is("read_at", null);
+    if (activeConversation) clearUnreadMessage(activeConversation.id);
+  } catch (e) {}
+}
+
+async function moveMessageToTrash(messageId) {
+  if (!currentUser || !db || !messageId) return;
+  try {
+    const { error } = await db.from("messages").update({ deleted_at: new Date().toISOString(), deleted_by: currentUser.id }).eq("id", messageId);
+    if (error) throw error;
+    await loadMessages();
+  } catch (e) { alert("Impossible de déplacer dans la corbeille : " + e.message); }
+}
+
+async function loadTrashMessages() {
+  if (!currentUser || !db) return;
+  const listEl = document.getElementById("trashMessagesList");
+  if (!listEl) return;
+  try {
+    const { data, error } = await db.from("messages").select("id,content,deleted_at,conversation_id,sender_id").eq("deleted_by", currentUser.id).not("deleted_at", "is", null).order("deleted_at", { ascending: false }).limit(80);
+    if (error) throw error;
+    listEl.replaceChildren();
+    if (!data || !data.length) { listEl.innerHTML = '<p class="muted">La corbeille est vide.</p>'; return; }
+    const convIds = Array.from(new Set(data.map(m => m.conversation_id).filter(Boolean)));
+    const convMap = new Map();
+    if (convIds.length) {
+      const { data: convs } = await db.from("conversations").select("id,user_one,user_two").in("id", convIds);
+      (convs || []).forEach(c => convMap.set(c.id, c));
+    }
+    const groups = new Map();
+    for (const msg of data) {
+      const conv = convMap.get(msg.conversation_id);
+      const otherId = conv ? (conv.user_one === currentUser.id ? conv.user_two : conv.user_one) : msg.sender_id;
+      const key = otherId || "inconnu";
+      if (!groups.has(key)) groups.set(key, { personName: otherId ? await resolvePersonName(otherId) : "Contact", items: [] });
+      groups.get(key).items.push(msg);
+    }
+    groups.forEach(group => {
+      const box = document.createElement("div"); box.className = "trash-group";
+      const head = document.createElement("div"); head.className = "trash-group-header";
+      const hTitle = document.createElement("strong"); hTitle.textContent = group.personName;
+      const hCount = document.createElement("small"); hCount.className = "muted"; hCount.textContent = group.items.length + " message(s)";
+      head.append(hTitle, hCount); box.appendChild(head);
+      group.items.forEach(msg => {
+        const itemRow = document.createElement("div"); itemRow.className = "trash-msg-item";
+        const txtWrap = document.createElement("div");
+        const mText = document.createElement("div"); mText.textContent = msg.content || "(Message)";
+        const mSub = document.createElement("small"); mSub.className = "muted"; mSub.textContent = formatMessageTime(msg.deleted_at);
+        txtWrap.append(mText, mSub);
+        const actWrap = document.createElement("div"); actWrap.style.display = "flex"; actWrap.style.gap = "6px";
+        const restoreBtn = document.createElement("button"); restoreBtn.className = "secondary small-btn"; restoreBtn.textContent = "Restaurer";
+        restoreBtn.onclick = async (e) => { e.stopPropagation(); await restoreMessageFromTrash(msg.id); };
+        const purgeBtn = document.createElement("button"); purgeBtn.className = "danger-btn small-btn"; purgeBtn.textContent = "Purger";
+        purgeBtn.onclick = async (e) => { e.stopPropagation(); await permanentlyDeleteMessage(msg.id); };
+        actWrap.append(restoreBtn, purgeBtn); itemRow.append(txtWrap, actWrap); box.appendChild(itemRow);
+      });
+      listEl.appendChild(box);
+    });
+  } catch (e) { listEl.textContent = "Erreur corbeille : " + e.message; }
+}
+
+async function restoreMessageFromTrash(messageId) {
+  if (!db || !messageId) return;
+  try {
+    const { error } = await db.from("messages").update({ deleted_at: null, deleted_by: null }).eq("id", messageId);
+    if (error) throw error;
+    await loadTrashMessages();
+    if (activeConversation) await loadMessages();
+  } catch (e) { alert("Erreur restauration : " + e.message); }
+}
+
+async function permanentlyDeleteMessage(messageId) {
+  if (!db || !messageId || !confirm("Supprimer définitivement ce message ?")) return;
+  try {
+    const { error } = await db.from("messages").delete().eq("id", messageId);
+    if (error) throw error;
+    await loadTrashMessages();
+  } catch (e) { alert("Erreur suppression : " + e.message); }
+}
+
+async function emptyTrashCompletely() {
+  if (!currentUser || !db || !confirm("Vider toute la corbeille définitivement ?")) return;
+  try {
+    const { error } = await db.from("messages").delete().eq("deleted_by", currentUser.id).not("deleted_at", "is", null);
+    if (error) throw error;
+    await loadTrashMessages();
+  } catch (e) { alert("Impossible de vider : " + e.message); }
+}
+
+async function loadMessages() {
+  if (!activeConversation || !db) return;
+  try {
+    const { data, error } = await db.from("messages").select("*").eq("conversation_id", activeConversation.id).order("created_at", { ascending: true });
+    if (error) throw error;
+    if (!activeConversation) return;
+    await markMessagesAsDeliveredAndRead(data);
+    renderMessages(data);
+  } catch (e) {}
+}
+
+function removeMessagePoll() { if (messagePollTimer) { clearInterval(messagePollTimer); messagePollTimer = null; } }
+function startMessagePoll(conversationId) {
+  removeMessagePoll();
+  messagePollTimer = setInterval(async () => {
+    if (!activeConversation || activeConversation.id !== conversationId || !db || !navigator.onLine) return;
+    await refreshChatHeaderStatus();
+    await loadMessages();
+  }, 2000);
+}
+
+async function handleIncomingGlobalMessage(msg) {
+  if (!msg || !currentUser || msg.sender_id === currentUser.id || blockedIds.has(msg.sender_id)) return;
+  if (msg.id && seenMessageIds.has(msg.id)) return;
+  if (msg.id) seenMessageIds.add(msg.id);
+  try { await db.from("messages").update({ delivered_at: new Date().toISOString() }).eq("id", msg.id).is("delivered_at", null); } catch (e) {}
+
+  if (activeConversation && activeConversation.id === msg.conversation_id) { await loadMessages(); return; }
+  incrementUnreadMessage(msg.conversation_id, 1);
+
+  const contact = contacts.find(c => c.contact_id === msg.sender_id);
+  let senderName = contact ? contact.display_name : null;
+  if (!senderName) {
+    const { data: prof } = await db.from("profiles").select("display_name").eq("id", msg.sender_id).maybeSingle();
+    senderName = prof ? prof.display_name : "Utilisateur";
+  }
+  triggerNotification({ title: senderName, body: msg.content || "Nouveau message", type: "message", target: contact || { contact_id: msg.sender_id, display_name: senderName } });
+  await loadConversations();
+}
+
+function subscribeToGlobalMessages() {
+  if (globalMessageChannel && db) { db.removeChannel(globalMessageChannel); globalMessageChannel = null; }
+  globalMessageChannel = db.channel("millia-global-messages-" + currentUser.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async payload => { await handleIncomingGlobalMessage(payload.new); })
+    .subscribe();
+}
+
+async function checkNewIncomingMessages() {
+  if (!currentUser || !db || !navigator.onLine) return;
+  try {
+    const { data: convs } = await db.from("conversations").select("id").or(`user_one.eq.${currentUser.id},user_two.eq.${currentUser.id}`);
+    if (!convs || !convs.length) return;
+    for (const c of convs) {
+      const { data: msgs } = await db.from("messages").select("id,conversation_id,sender_id,content,created_at,deleted_at").eq("conversation_id", c.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(1);
+      if (msgs && msgs.length && msgs[0].sender_id !== currentUser.id && msgs[0].id && !seenMessageIds.has(msgs[0].id)) {
+        await handleIncomingGlobalMessage(msgs[0]);
+      }
+    }
+  } catch (e) {}
+}
+
+async function sendMessage() {
+  if (sendingMessage || !currentUser || !activeConversation) return;
+  if (activeContact && blockedIds.has(activeContact.contact_id)) { alert("Ce contact est dans ta liste noire."); return; }
+  const input = document.getElementById("messageInput");
+  const button = document.getElementById("sendButton");
+  const content = input.value.trim().slice(0, MAX_MESSAGE_LENGTH);
+  if (!content) return;
+  sendingMessage = true; button.disabled = true;
+  if (typingStopTimer) clearTimeout(typingStopTimer);
+  await sendTypingState(false);
+  try {
+    let expiresAt = null;
+    if (activeConversation.ephemeral_seconds && activeConversation.ephemeral_seconds > 0) {
+      expiresAt = new Date(Date.now() + activeConversation.ephemeral_seconds * 1000).toISOString();
+    }
+    const { data, error } = await db.from("messages").insert({ conversation_id: activeConversation.id, sender_id: currentUser.id, content, expires_at: expiresAt }).select().single();
+    if (error) throw error;
+    if (data && data.id) seenMessageIds.add(data.id);
+    input.value = "";
+    await loadMessages();
+    await loadConversations();
+  } catch (e) { alert("Message non envoyé : " + e.message); }
+  finally { sendingMessage = false; button.disabled = false; input.focus(); }
+}
+
+function closeChat() {
+  if (typingStopTimer) clearTimeout(typingStopTimer);
+  sendTypingState(false);
+  removeMessagePoll();
+  activeConversation = null; activeContact = null; currentConversationMessages = [];
+  messageSelectionMode = false; selectedMessageIds.clear();
+  document.getElementById("messageSelectionBar").classList.add("hidden");
+  document.getElementById("toggleSelectModeBtn").style.background = "#263b5c";
+  document.getElementById("chatWindow").classList.add("hidden");
+  document.getElementById("conversationPanel").classList.remove("hidden");
+  document.getElementById("chatMessages").replaceChildren();
+  if (currentUser) loadConversations();
+}
+
+/* APPELS AUDIO WEBRTC */
+function showCallScreen(title, name, status) {
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  document.getElementById("conversationPanel").classList.add("hidden");
+  document.getElementById("chatWindow").classList.add("hidden");
+  document.getElementById("audioCallScreen").classList.remove("hidden");
+  document.getElementById("callTitle").textContent = title;
+  document.getElementById("callPerson").textContent = name;
+  document.getElementById("callStatus").textContent = status;
+}
+
+function hideCallScreen() {
+  document.getElementById("audioCallScreen").classList.add("hidden");
+  document.getElementById("incomingCallActions").classList.add("hidden");
+  document.getElementById("endCallButton").classList.add("hidden");
+}
+
+function playBeep(frequency, duration) {
+  if (!milliaSettings.soundEnabled) return;
+  try {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
+    const osc = audioContext.createOscillator(); const gain = audioContext.createGain();
+    osc.type = "sine"; osc.frequency.value = frequency; gain.gain.value = 0.25;
+    osc.connect(gain); gain.connect(audioContext.destination); osc.start(); osc.stop(audioContext.currentTime + duration);
+  } catch (e) {}
+}
+
+function startRingtone(type) {
+  stopRingtone();
+  const pulse = () => { if (type === "incoming") { playBeep(660, 0.35); setTimeout(() => playBeep(880, 0.35), 400); } else playBeep(440, 0.8); };
+  pulse();
+  ringtoneTimer = setInterval(pulse, 2500);
+  if (type === "incoming" && milliaSettings.vibrateEnabled && navigator.vibrate) {
+    navigator.vibrate([400, 300, 400]);
+    vibrateTimer = setInterval(() => navigator.vibrate([400, 300, 400]), 2500);
+  }
+}
+
+function stopRingtone() {
+  if (ringtoneTimer) { clearInterval(ringtoneTimer); ringtoneTimer = null; }
+  if (vibrateTimer) { clearInterval(vibrateTimer); vibrateTimer = null; }
+  if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+}
+
+function subscribeChannelAsync(channel, label) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error(`Délai dépassé pour ${label}.`)); } }, 10000);
+    channel.subscribe(status => {
+      if (status === "SUBSCRIBED" && !settled) { settled = true; clearTimeout(timer); resolve(); }
+      if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && !settled) { settled = true; clearTimeout(timer); reject(new Error(`Erreur Realtime sur ${label}.`)); }
+    });
+  });
+}
+
+async function prepareAudioCall() {
+  if (callBusy || currentCall) { alert("Un appel est déjà en cours."); return; }
+  if (!activeConversation || !activeContact) { alert("Ouvre d'abord une conversation."); return; }
+  if (blockedIds.has(activeContact.contact_id)) { alert("Ce contact est dans ta liste noire."); return; }
+  callBusy = true; isCaller = true;
+  try {
+    showCallScreen("Appel sortant", activeContact.display_name, "Appel en cours...");
+    startRingtone("outgoing");
+    const { data, error } = await db.from("calls").insert({ conversation_id: activeConversation.id, caller_id: currentUser.id, callee_id: activeContact.contact_id, status: "ringing" }).select().single();
+    if (error) throw error;
+    currentCall = data;
+    await subscribeToCallSignals(data.id);
+    await subscribeToCallStatus(data.id);
+    document.getElementById("callStatus").textContent = "Appel en cours de sonnerie...";
+    document.getElementById("endCallButton").classList.remove("hidden");
+  } catch (e) { alert("Impossible de lancer l'appel : " + e.message); await cleanupCall(); }
+  finally { callBusy = false; }
+}
+
+async function startCallerWebRTC() {
+  if (offerStarted || !currentCall || !isCaller) return;
+  offerStarted = true;
+  try {
+    if (!peerConnection) await setupPeerConnection();
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    await sendCallSignal("offer", { type: offer.type, sdp: offer.sdp });
+  } catch (error) { offerStarted = false; throw error; }
+}
+
+async function setupPeerConnection() {
+  if (peerConnection) return peerConnection;
+  if (peerConnectionPromise) return await peerConnectionPromise;
+  peerConnectionPromise = (async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    if (peerConnection) { stream.getTracks().forEach(t => t.stop()); return peerConnection; }
+    localStream = stream;
+    const pc = new RTCPeerConnection(buildRtcConfiguration());
+    peerConnection = pc;
+    remoteDescriptionReady = false; pendingCandidates = [];
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.onicecandidate = async event => {
+      if (!event.candidate || !currentCall) return;
+      try { await sendCallSignal("ice-candidate", event.candidate.toJSON()); } catch (e) {}
+    };
+    pc.ontrack = event => {
+      const audio = document.getElementById("remoteAudio");
+      if (!audio) return;
+      if (event.streams && event.streams[0]) audio.srcObject = event.streams[0];
+      audio.muted = false; audio.volume = 1.0; audio.play().catch(() => {});
+    };
+    pc.onconnectionstatechange = () => {
+      if (peerConnection !== pc) return;
+      const status = document.getElementById("callStatus");
+      if (pc.connectionState === "connected") status.textContent = "Appel connecté ✓";
+      if (pc.connectionState === "failed") status.textContent = "Connexion impossible. Un serveur TURN peut être nécessaire.";
+    };
+    return pc;
+  })();
+  try { return await peerConnectionPromise; } finally { peerConnectionPromise = null; }
+}
+
+async function subscribeToCallSignals(callId) {
+  if (callSignalChannel) { await db.removeChannel(callSignalChannel); callSignalChannel = null; }
+  callSignalChannel = db.channel("millia-signals-" + callId)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "call_signals", filter: `call_id=eq.${callId}` }, async payload => {
+      const signal = payload.new;
+      if (!currentCall || currentCall.id !== callId || signal.sender_id === currentUser.id) return;
+      if (signal.signal_type === "offer") {
+        if (currentCall.status === "accepted") await receiveOffer(signal.payload); else pendingOffer = signal.payload;
+      } else if (signal.signal_type === "answer") await receiveAnswer(signal.payload);
+      else if (signal.signal_type === "ice-candidate") await receiveIceCandidate(signal.payload);
+    });
+  await subscribeChannelAsync(callSignalChannel, "signaux");
+}
+
+async function sendCallSignal(type, payload) {
+  if (!currentCall) throw new Error("Aucun appel actif.");
+  const { error } = await db.from("call_signals").insert({ call_id: currentCall.id, sender_id: currentUser.id, signal_type: type, payload });
+  if (error) throw error;
+}
+
+async function receiveOffer(offer) {
+  if (offerProcessed || !currentCall) return;
+  offerProcessed = true;
+  try {
+    await setupPeerConnection();
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+    remoteDescriptionReady = true;
+    await flushCandidates();
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    await sendCallSignal("answer", { type: answer.type, sdp: answer.sdp });
+  } catch (error) { offerProcessed = false; throw error; }
+}
+
+async function receiveAnswer(answer) {
+  if (!peerConnection) return;
+  await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+  remoteDescriptionReady = true;
+  await flushCandidates();
+}
+
+async function receiveIceCandidate(candidate) {
+  const ice = new RTCIceCandidate(candidate);
+  if (peerConnection && remoteDescriptionReady) await peerConnection.addIceCandidate(ice); else pendingCandidates.push(ice);
+}
+
+async function flushCandidates() {
+  if (!peerConnection) return;
+  for (const c of pendingCandidates) await peerConnection.addIceCandidate(c);
+  pendingCandidates = [];
+}
+
+async function resolvePersonName(userId) {
+  const saved = contacts.find(c => c.contact_id === userId);
+  if (saved && saved.display_name) return saved.display_name;
+  if (!db) return "Utilisateur";
+  const { data: profile } = await db.from("profiles").select("display_name").eq("id", userId).maybeSingle();
+  return profile && profile.display_name ? profile.display_name : "Utilisateur";
+}
+
+async function subscribeToCallStatus(callId) {
+  if (callStatusChannel) { await db.removeChannel(callStatusChannel); callStatusChannel = null; }
+  callStatusChannel = db.channel("millia-call-status-" + callId)
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "calls", filter: `id=eq.${callId}` }, async payload => {
+      const call = payload.new;
+      if (!currentCall || currentCall.id !== callId) return;
+      const prevStatus = currentCall.status;
+      currentCall = call;
+      if (call.status === "accepted") {
+        stopRingtone();
+        document.getElementById("callStatus").textContent = "Appel accepté. Connexion audio...";
+        if (isCaller) { try { await startCallerWebRTC(); } catch (e) { alert("Erreur audio : " + e.message); await endAudioCall(); } }
+      }
+      if (call.status === "rejected" || call.status === "ended") {
+        stopRingtone();
+        document.getElementById("callStatus").textContent = call.status === "rejected" ? "Appel refusé." : "Appel terminé.";
+        if (!isCaller && call.status === "ended" && prevStatus === "ringing") {
+          const evKey = call.id + ":missed";
+          if (!notifiedCallEvents.has(evKey)) {
+            notifiedCallEvents.add(evKey); missedCallIds.add(call.id); updateMissedCallsBadge();
+            triggerNotification({ title: "Appel manqué", body: "Appel manqué de " + await resolvePersonName(call.caller_id), type: "missed_call", callId: call.id });
+          }
+        }
+        await wait(700);
+        await cleanupCall();
+      }
+    });
+  await subscribeChannelAsync(callStatusChannel, "statut d'appel");
+}
+
+function subscribeToIncomingCalls() {
+  if (incomingCallChannel) { db.removeChannel(incomingCallChannel); incomingCallChannel = null; }
+  incomingCallChannel = db.channel("millia-incoming-calls-" + currentUser.id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "calls", filter: `callee_id=eq.${currentUser.id}` }, async payload => {
+      const call = payload.new;
+      if (blockedIds.has(call.caller_id)) { await db.from("calls").update({ status: "rejected" }).eq("id", call.id); return; }
+      if (call.status === "ringing" && !currentCall) await receiveIncomingCall(call);
+    })
+    .subscribe();
+}
+
+async function checkMissedIncomingCalls() {
+  if (!currentUser || !db || !navigator.onLine) return;
+  const { data } = await db.from("calls").select("*").eq("callee_id", currentUser.id).eq("status", "ringing").order("created_at", { ascending: false }).limit(1);
+  if (data && data.length && !currentCall) {
+    if (blockedIds.has(data[0].caller_id)) { await db.from("calls").update({ status: "rejected" }).eq("id", data[0].id); return; }
+    await receiveIncomingCall(data[0]);
+  }
+}
+
+async function checkRecentMissedCallsAlerts() {
+  if (!currentUser || !db || !navigator.onLine) return;
+  const { data } = await db.from("calls").select("*").eq("callee_id", currentUser.id).eq("status", "ended").order("created_at", { ascending: false }).limit(5);
+  if (!data) return;
+  const now = Date.now();
+  for (const call of data) {
+    if (blockedIds.has(call.caller_id)) continue;
+    const ageMs = now - new Date(call.created_at).getTime();
+    const evKey = call.id + ":missed";
+    if (ageMs >= 0 && ageMs <= 120000 && !notifiedCallEvents.has(evKey)) {
+      notifiedCallEvents.add(evKey); missedCallIds.add(call.id); updateMissedCallsBadge();
+      triggerNotification({ title: "Appel manqué", body: "Appel manqué de " + await resolvePersonName(call.caller_id), type: "missed_call", callId: call.id });
+    }
+  }
+}
+
+async function receiveIncomingCall(call) {
+  if (currentCall || incomingCallProcessing || call.status !== "ringing") return;
+  incomingCallProcessing = true;
+  try {
+    isCaller = false; pendingOffer = null; currentCall = call;
+    const callerName = await resolvePersonName(call.caller_id);
+    showCallScreen("Appel entrant", callerName, "Appel entrant...");
+    startRingtone("incoming");
+    document.getElementById("incomingCallActions").classList.remove("hidden");
+    document.getElementById("endCallButton").classList.add("hidden");
+    await subscribeToCallSignals(call.id);
+    await subscribeToCallStatus(call.id);
+  } finally { incomingCallProcessing = false; }
+}
+
+async function acceptAudioCall() {
+  if (!currentCall || currentCall.callee_id !== currentUser.id) return;
+  stopRingtone();
+  try {
+    document.getElementById("callStatus").textContent = "Connexion au microphone...";
+    await setupPeerConnection();
+    const { error } = await db.from("calls").update({ status: "accepted" }).eq("id", currentCall.id);
+    if (error) throw error;
+    currentCall.status = "accepted";
+    document.getElementById("incomingCallActions").classList.add("hidden");
+    document.getElementById("endCallButton").classList.remove("hidden");
+    if (!pendingOffer) {
+      const { data } = await db.from("call_signals").select("payload").eq("call_id", currentCall.id).eq("signal_type", "offer").order("created_at", { ascending: false }).limit(1);
+      if (data && data.length) pendingOffer = data[0].payload;
+    }
+    if (pendingOffer) { const offer = pendingOffer; pendingOffer = null; await receiveOffer(offer); }
+  } catch (e) { alert("Impossible d'accepter : " + e.message); await rejectAudioCall(); }
+}
+
+async function rejectAudioCall() {
+  if (!currentCall) return;
+  stopRingtone();
+  try { await db.from("calls").update({ status: "rejected" }).eq("id", currentCall.id); } catch (e) {}
+  await cleanupCall();
+}
+
+async function endAudioCall() {
+  if (!currentCall) return;
+  stopRingtone();
+  try { await db.from("calls").update({ status: "ended" }).eq("id", currentCall.id); } catch (e) {}
+  await cleanupCall();
+}
+
+async function cleanupCall() {
+  stopRingtone();
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  if (peerConnection) { peerConnection.close(); peerConnection = null; }
+  peerConnectionPromise = null;
+  const audio = document.getElementById("remoteAudio"); audio.pause(); audio.srcObject = null;
+  if (callSignalChannel) { await db.removeChannel(callSignalChannel); callSignalChannel = null; }
+  if (callStatusChannel) { await db.removeChannel(callStatusChannel); callStatusChannel = null; }
+  currentCall = null; pendingCandidates = []; pendingOffer = null; remoteDescriptionReady = false;
+  callBusy = false; isCaller = false; offerStarted = false; offerProcessed = false;
+  hideCallScreen();
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  document.getElementById("messagesPage").classList.remove("hidden");
+  if (activeConversation && activeContact) { document.getElementById("conversationPanel").classList.add("hidden"); document.getElementById("chatWindow").classList.remove("hidden"); }
+  else document.getElementById("conversationPanel").classList.remove("hidden");
+  if (currentUser) await loadCalls();
+}
+
+async function loadCalls() {
+  if (!currentUser || !db) return;
+  const list = document.getElementById("callList");
+  try {
+    const { data, error } = await db.from("calls").select("*").or(`caller_id.eq.${currentUser.id},callee_id.eq.${currentUser.id}`).order("created_at", { ascending: false }).limit(20);
+    if (error) throw error;
+    list.replaceChildren();
+    if (!data || !data.length) { list.innerHTML = '<p class="muted">Ton historique apparaîtra ici.</p>'; return; }
+    const statusLabels = { ringing: "Sonnerie", accepted: "Accepté", rejected: "Refusé", ended: "Terminé" };
+    for (const call of data) {
+      const outgoing = call.caller_id === currentUser.id;
+      const otherId = outgoing ? call.callee_id : call.caller_id;
+      const saved = contacts.find(c => c.contact_id === otherId);
+      const personName = await resolvePersonName(otherId);
+      const targetContact = saved || { contact_id: otherId, display_name: personName };
+      const row = document.createElement("div"); row.className = "row";
+      const main = document.createElement("div"); main.className = "row-main";
+      const info = document.createElement("div");
+      const title = document.createElement("strong"); title.textContent = `${outgoing ? "↗ Appel sortant" : "↙ Appel entrant"} — ${personName}`;
+      const meta = document.createElement("small"); meta.textContent = `${statusLabels[call.status] || call.status}${call.created_at ? " • " + formatMessageTime(call.created_at) : ""}`;
+      info.append(title, meta); main.appendChild(info);
+      if (!outgoing && call.status === "ended") { const mb = document.createElement("span"); mb.className = "badge badge-missed"; mb.textContent = "Manqué"; main.appendChild(mb); }
+      const actions = document.createElement("div"); actions.className = "quick-actions" + (selectedCallId === call.id ? "" : " hidden");
+      const btnRecall = document.createElement("button"); btnRecall.className = "success-btn"; btnRecall.textContent = "📞 Rappeler";
+      btnRecall.onclick = async (e) => { e.stopPropagation(); await startDirectCallWithContact(targetContact); };
+      const btnMessage = document.createElement("button"); btnMessage.textContent = "💬 Message";
+      btnMessage.onclick = async (e) => { e.stopPropagation(); showPage("messagesPage", document.getElementById("navMessages")); await openConversation(targetContact); };
+      actions.append(btnRecall, btnMessage);
+      main.onclick = () => { selectedCallId = (selectedCallId === call.id) ? null : call.id; loadCalls(); };
+      row.append(main, actions); list.appendChild(row);
+    }
+  } catch (e) { list.textContent = "Erreur historique : " + e.message; }
+}
+
+/* CLAVIER AVEC CURSEUR */
+function syncDialFromInput() {
+  const input = document.getElementById("dialNumber");
+  if (!input) return;
+  dialValue = input.value;
+  const msgEl = document.getElementById("dialMessage");
+  if (msgEl) msgEl.textContent = "";
+}
+
+function addDigit(digit) {
+  const input = document.getElementById("dialNumber");
+  if (!input) return;
+  const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+  const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+  const nextVal = input.value.slice(0, start) + digit + input.value.slice(end);
+  input.value = nextVal; dialValue = nextVal;
+  const nextPos = start + digit.length;
+  input.focus();
+  try { input.setSelectionRange(nextPos, nextPos); } catch (e) {}
+  const msgEl = document.getElementById("dialMessage");
+  if (msgEl) msgEl.textContent = "";
+}
+
+function openKeypadSaveModal() {
+  syncDialFromInput();
+  const clean = dialValue.trim();
+  if (!clean) {
+    document.getElementById("dialMessage").textContent = "Compose d'abord un numéro.";
+    return;
+  }
+  openContactSaveModal({ source: "keypad", number: clean, suggestedName: "" });
+}
+
+async function callDialContact() {
+  syncDialFromInput();
+  const clean = dialValue.trim();
+  if (!clean) { document.getElementById("dialMessage").textContent = "Compose d'abord un numéro."; return; }
+  try {
+    const user = await findUser(clean);
+    if (!user) {
+      openContactSaveModal({ source: "keypad", number: clean, suggestedName: "" });
+      return;
+    }
+    const targetId = user.user_id || user.id;
+    const contact = contacts.find(c => c.contact_id === targetId) || { contact_id: targetId, display_name: user.display_name };
+    await startDirectCallWithContact(contact);
+  } catch (e) { alert(e.message); }
+}
+
+/* DÉMARRAGE */
+window.addEventListener("offline", () => { setConnectionIndicator("offline"); updateMyPresence(false); });
+window.addEventListener("online", async () => {
+  setConnectionIndicator("connected");
+  if (currentUser && db) {
+    await updateMyPresence(true);
+    if (activeConversation) await loadMessages();
+    if (!currentCall) { await checkMissedIncomingCalls(); await checkRecentMissedCallsAlerts(); }
+    await checkNewIncomingMessages();
+  }
+});
+window.addEventListener("beforeunload", () => { if (currentUser && db) { updateMyPresence(false); sendTypingState(false); } });
+document.getElementById("messageInput").addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+
+initializeMillia();
+</script>
+</body>
+</html>
