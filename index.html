@@ -2349,5 +2349,81 @@ document.getElementById("messageInput").addEventListener("keydown", event => { i
 
 initializeMillia();
 </script>
+<script>
+(() => {
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "./manifest.webmanifest";
+    document.head.appendChild(link);
+  }
+  const metas = [
+    ["theme-color", "#101a2d"],
+    ["apple-mobile-web-app-capable", "yes"],
+    ["apple-mobile-web-app-status-bar-style", "black-translucent"]
+  ];
+  metas.forEach(([name, content]) => {
+    if (!document.querySelector(`meta[name="${name}"]`)) {
+      const m = document.createElement("meta");
+      m.name = name;
+      m.content = content;
+      document.head.appendChild(m);
+    }
+  });
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = atob(base64);
+    return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+  }
+
+  function resolveClient() {
+    return (typeof db !== "undefined" ? db : null) || window.db || window.supabaseClient || window.sb || window.supabase;
+  }
+
+  window.milliaSubscribePush = async function(vapidPublicKey) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+    if (!vapidPublicKey) return null;
+
+    const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+
+    let perm = Notification.permission;
+    if (perm === "default") perm = await Notification.requestPermission();
+    if (perm !== "granted") return null;
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+      });
+    }
+
+    const sb = resolveClient();
+    if (sb && sb.auth && typeof sb.from === "function") {
+      const { data: authData } = await sb.auth.getUser();
+      const user = authData && authData.user;
+      const json = sub.toJSON();
+      if (user && json.endpoint && json.keys) {
+        await sb.from("push_subscriptions").upsert({
+          user_id: user.id,
+          endpoint: json.endpoint,
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth
+        }, { onConflict: "endpoint" });
+      }
+    }
+    return sub;
+  };
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+})();
+</script>
 </body>
 </html>
