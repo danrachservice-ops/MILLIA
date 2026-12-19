@@ -2346,7 +2346,17 @@ window.addEventListener("online", async () => {
 });
 window.addEventListener("beforeunload", () => { if (currentUser && db) { updateMyPresence(false); sendTypingState(false); } });
 document.getElementById("messageInput").addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
+const MILLIA_PUSH_FUNCTION = "quick-action";
 
+async function callMilliaPushFunction(payload = {}) {
+  if (!db) throw new Error("Supabase non initialisé.");
+  const { data, error } = await db.functions.invoke(MILLIA_PUSH_FUNCTION, {
+    body: payload,
+  });
+  if (error) throw error;
+  return data;
+  }
+      
 initializeMillia();
 </script>
 <script>
