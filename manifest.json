@@ -2,23 +2,24 @@
   "name": "MILLIA",
   "short_name": "MILLIA",
   "description": "MILLIA - application de messages et d'appel audio entre utilisateurs",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101a2d",
-  "theme_color": "#101a2d",
+  "background_color": "#101A2D",
+  "theme_color": "#101A2D",
   "icons": [
     {
-      "src": "./Screenshot_20261220-154426.png",
-      "sizes": "734x731",
+      "src": "./Screenshot_20261221-001730.png",
+      "sizes": "182x176",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./Screenshot_20261220-154432.png",
-      "sizes": "730x740",
+      "src": "./Screenshot_20261221-001726.png",
+      "sizes": "346x352",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
