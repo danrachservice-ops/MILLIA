@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.danrachservice_ops.twa",
+        "sha256_cert_fingerprints": ["58:A4:5F:47:79:0B:4B:7D:0E:90:64:E6:DA:94:B8:BB:7F:5F:C6:66:8B:3E:11:2A:06:26:56:B4:C8:93:00:C2"]
+      }
+    }]
