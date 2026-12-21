@@ -2000,12 +2000,35 @@ function subscribeChannelAsync(channel, label) {
     });
   });
 }
+async function requestAudioPermission() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("L'accès au microphone n'est pas disponible sur cet appareil.");
+    return false;
+  }
+  try {
+    const tempStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false
+    });
+    tempStream.getTracks().forEach(track => track.stop());
+    return true;
+  } catch (err) {
+    alert("Autorisation micro refusée ou indisponible : " + (err.message || err.name));
+    return false;
+  }
+}
 
 async function prepareAudioCall() {
   if (callBusy || currentCall) { alert("Un appel est déjà en cours."); return; }
   if (!activeConversation || !activeContact) { alert("Ouvre d'abord une conversation."); return; }
   if (blockedIds.has(activeContact.contact_id)) { alert("Ce contact est dans ta liste noire."); return; }
   callBusy = true; isCaller = true;
+  const micAllowed = await requestAudioPermission();
+  if (!micAllowed) {
+    callBusy = false;
+    isCaller = false;
+    return;
+  }
   try {
     showCallScreen("Appel sortant", activeContact.display_name, "Appel en cours...");
     startRingtone("outgoing");
