@@ -1625,7 +1625,7 @@ async function openConversation(contact) {
     alert("Impossible d'ouvrir la conversation : " + e.message);
   }
 }
-
+  
 async function getOrCreateConversation(otherId) {
   const userOne = currentUser.id < otherId ? currentUser.id : otherId;
   const userTwo = currentUser.id < otherId ? otherId : currentUser.id;
