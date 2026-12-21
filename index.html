@@ -1183,6 +1183,10 @@ async function loadProfile() {
   subscribeToIncomingCalls();
   await checkMissedIncomingCalls();
   startBackgroundPolling();
+  if (typeof window.milliaAutoInitPush === "function" && Notification.permission === "granted") {
+    window.milliaAutoInitPush().catch(() => {});
+      }
+      
 }
 
 async function updateMyDisplayName() {
