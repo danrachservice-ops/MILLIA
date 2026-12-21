@@ -1,10 +1,36 @@
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener("push", (event) => {
-  const data = event.data ? event.data.json() : { title: "MILLIA", body: "" };
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {
+      title: "MILLIA",
+      body: event.data ? event.data.text() : "Nouvelle activité",
+    };
+  }
+
+  const isCall = data.type === "call";
+  const title =
+    data.title || (isCall ? "Appel entrant MILLIA" : "Nouveau message MILLIA");
+
   event.waitUntil(
-    self.registration.showNotification(data.title || "MILLIA", {
-      body: data.body || "",
+    self.registration.showNotification(title, {
+      body: data.body || (isCall ? "Appuyez pour répondre" : ""),
+      icon: "./icon-192.png",
       tag: data.tag || "millia",
-      requireInteraction: Boolean(data.requireInteraction),
+      renotify: true,
+      requireInteraction:
+        data.requireInteraction !== undefined
+          ? Boolean(data.requireInteraction)
+          : isCall,
       data: { url: data.url || "./" },
     })
   );
@@ -13,5 +39,18 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "./";
-  event.waitUntil(clients.openWindow(url));
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) {
+          client.navigate(url);
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(url);
+      }
+    })
+  );
 });
