@@ -830,11 +830,14 @@ async function requestBrowserNotificationPermission() {
   }
   try {
     const perm = await Notification.requestPermission();
-    alert("État des notifications système : " + perm);
+    let sub = null;
+    if (perm === "granted" && typeof window.milliaAutoInitPush === "function") {
+      sub = await window.milliaAutoInitPush();
+    }
+    alert("État des notifications système : " + perm + (sub ? " • Abonnement push enregistré ✓" : ""));
   } catch (e) {
     alert("Impossible de demander la permission : " + e.message);
   }
-}
 
 /* NUMERO VIRTUEL FIXE 8 CHIFFRES (60/61) */
 function isValidMilliaNumber8(val) {
