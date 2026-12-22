@@ -2041,7 +2041,8 @@ async function prepareAudioCall() {
     startRingtone("outgoing");
     const { data, error } = await db.from("calls").insert({ conversation_id: activeConversation.id, caller_id: currentUser.id, callee_id: activeContact.contact_id, status: "ringing" }).select().single();
     if (error) throw error;
-    currentCall = data;    const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
+    currentCall = data;    
+    const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
     callMilliaPushFunction({
       type: "call",
       target_user_id: activeContact.contact_id,
