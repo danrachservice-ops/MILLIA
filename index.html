@@ -2056,7 +2056,7 @@ async function prepareAudioCall() {
     if (error) throw error;
     currentCall = data;    
     const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
-    callMilliaPushFunction({
+        callMilliaPushFunction({
       type: "call",
       target_user_id: activeContact.contact_id,
       call_id: data.id,
@@ -2064,7 +2064,16 @@ async function prepareAudioCall() {
       body: `${callerName} vous appelle`,
       url: "./",
       requireInteraction: true
-    }).catch(() => {});
+    }).then(res => {
+      console.info("[MILLIA PUSH CALL] Réponse quick-action :", res);
+    }).catch(err => {
+      console.warn("[MILLIA PUSH CALL] Échec quick-action :", err);
+      const statusEl = document.getElementById("callStatus");
+      if (statusEl && currentCall && currentCall.status === "ringing") {
+        statusEl.textContent = "Sonnerie active (push distant non confirmé)";
+      }
+    });
+
     
     await subscribeToCallSignals(data.id);
     await subscribeToCallStatus(data.id);
