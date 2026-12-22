@@ -2482,8 +2482,11 @@ initializeMillia();
     }
 
     const sb = resolveClient();
-    if (sb && sb.auth && typeof sb.from === "function") {
-            if (user && json.endpoint && json.keys) {
+         if (sb && sb.auth && typeof sb.from === "function") {
+      const { data: authData } = await sb.auth.getUser();
+      const user = authData && authData.user;
+      const json = sub.toJSON();
+      if (user && json.endpoint && json.keys) {
         const { error: pushErr } = await sb.from("push_subscriptions").upsert({
           user_id: user.id,
           endpoint: json.endpoint,
@@ -2493,8 +2496,9 @@ initializeMillia();
         if (pushErr) {
           console.warn("[MILLIA PUSH] Upsert push_subscriptions échoué :", pushErr);
         }
-            }
-      
+      }
+    }
+
     }
     return sub;
   };
