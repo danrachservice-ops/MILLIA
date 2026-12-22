@@ -2098,7 +2098,8 @@ async function prepareAudioCall() {
     if (error) throw error;
     currentCall = data;    
     const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
-        callMilliaPushFunction({    sendOfflineCallText(
+        callMilliaPushFunction
+          ({    sendOfflineCallText(
       activeConversation.id,
       activeContact.contact_id,
       `Appel manqué / hors ligne : ${callerName} a tenté de vous appeler.`
