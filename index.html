@@ -838,7 +838,7 @@ async function requestBrowserNotificationPermission() {
   } catch (e) {
     alert("Impossible de demander la permission : " + e.message);
   }
-
+}
 /* NUMERO VIRTUEL FIXE 8 CHIFFRES (60/61) */
 function isValidMilliaNumber8(val) {
   return /^(60|61)[0-9]{6}$/.test(String(val || "").trim());
