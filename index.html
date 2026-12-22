@@ -525,29 +525,42 @@ let ringtoneTimer = null;
 let vibrateTimer = null;
 let audioContext = null;
 
-const MILLIA_TURN_SERVER = {
-  urls: "",
-  username: "",
-  credential: ""
-};
+const METERED_PASSWORD = "NSNnmT0f+stZYMPj";
 
 function compareNamesAlpha(a, b) {
   return String(a || "").localeCompare(String(b || ""), "fr", { sensitivity: "base" });
 }
 
 function buildRtcConfiguration() {
-  const iceServers = [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" }
-  ];
-  if (MILLIA_TURN_SERVER.urls) {
-    const turnEntry = { urls: MILLIA_TURN_SERVER.urls };
-    if (MILLIA_TURN_SERVER.username) turnEntry.username = MILLIA_TURN_SERVER.username;
-    if (MILLIA_TURN_SERVER.credential) turnEntry.credential = MILLIA_TURN_SERVER.credential;
-    iceServers.push(turnEntry);
-  }
-  return { iceServers };
+  return {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun.relay.metered.ca:80" },
+      {
+        urls: "turn:global.relay.metered.ca:80",
+        username: "239b59ddd03e75ae2106c3ad",
+        credential: METERED_PASSWORD,
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80?transport=tcp",
+        username: "239b59ddd03e75ae2106c3ad",
+        credential: METERED_PASSWORD,
+      },
+      {
+        urls: "turn:global.relay.metered.ca:443",
+        username: "239b59ddd03e75ae2106c3ad",
+        credential: METERED_PASSWORD,
+      },
+      {
+        urls: "turns:global.relay.metered.ca:443?transport=tcp",
+        username: "239b59ddd03e75ae2106c3ad",
+        credential: METERED_PASSWORD,
+      },
+    ],
+    iceCandidatePoolSize: 4,
+  };
 }
+  
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
