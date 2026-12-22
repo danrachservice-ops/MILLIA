@@ -2096,15 +2096,15 @@ async function prepareAudioCall() {
     startRingtone("outgoing");
     const { data, error } = await db.from("calls").insert({ conversation_id: activeConversation.id, caller_id: currentUser.id, callee_id: activeContact.contact_id, status: "ringing" }).select().single();
     if (error) throw error;
-    currentCall = data;    
-    const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
-        callMilliaPushFunction
-          ({    sendOfflineCallText(
+    currentCall = data;  
+        const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
+    sendOfflineCallText(
       activeConversation.id,
       activeContact.contact_id,
       `Appel manqué / hors ligne : ${callerName} a tenté de vous appeler.`
     ).catch(err => console.warn("[MILLIA OFFLINE MSG]", err));
 
+    callMilliaPushFunction({
       type: "call",
       target_user_id: activeContact.contact_id,
       call_id: data.id,
@@ -2118,6 +2118,10 @@ async function prepareAudioCall() {
       console.warn("[MILLIA PUSH CALL] Échec quick-action :", err);
       const statusEl = document.getElementById("callStatus");
       if (statusEl && currentCall && currentCall.status === "ringing") {
+        statusEl.textContent = "Sonnerie active (push distant non confirmé)";
+      }
+    });
+
         statusEl.textContent = "Sonnerie active (push distant non confirmé)";
       }
     });
