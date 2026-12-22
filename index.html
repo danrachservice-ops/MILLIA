@@ -2041,7 +2041,17 @@ async function prepareAudioCall() {
     startRingtone("outgoing");
     const { data, error } = await db.from("calls").insert({ conversation_id: activeConversation.id, caller_id: currentUser.id, callee_id: activeContact.contact_id, status: "ringing" }).select().single();
     if (error) throw error;
-    currentCall = data;
+    currentCall = data;    const callerName = currentProfile?.display_name || "Utilisateur MILLIA";
+    callMilliaPushFunction({
+      type: "call",
+      target_user_id: activeContact.contact_id,
+      call_id: data.id,
+      title: "Appel entrant MILLIA",
+      body: `${callerName} vous appelle`,
+      url: "./",
+      requireInteraction: true
+    }).catch(() => {});
+    
     await subscribeToCallSignals(data.id);
     await subscribeToCallStatus(data.id);
     document.getElementById("callStatus").textContent = "Appel en cours de sonnerie...";
