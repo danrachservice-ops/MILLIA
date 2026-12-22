@@ -2037,7 +2037,49 @@ async function requestAudioPermission() {
     return false;
   }
 }
+async function isUserOnlineNow(userId) {
+  if (!userId || !db) return false;
+  try {
+    const { data } = await db
+      .from("profiles")
+      .select("is_online,last_seen")
+      .eq("id", userId)
+      .maybeSingle();
+    if (!data) return false;
+    const lastSeenMs = data.last_seen ? new Date(data.last_seen).getTime() : 0;
+    return !!(data.is_online && lastSeenMs && (Date.now() - lastSeenMs < 45000));
+  } catch (e) {
+    return false;
+  }
+}
 
+async function sendOfflineCallText(conversationId, targetUserId, text) {
+  if (!currentUser || !conversationId || !targetUserId || !db) return;
+  if (blockedIds.has(targetUserId)) return;
+  const online = await isUserOnlineNow(targetUserId);
+  if (online) return;
+
+  const content = String(text || "").trim().slice(0, MAX_MESSAGE_LENGTH);
+  if (!content) return;
+
+  const { data, error } = await db
+    .from("messages")
+    .insert({
+      conversation_id: conversationId,
+      sender_id: currentUser.id,
+      content
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  if (data && data.id) seenMessageIds.add(data.id);
+  if (activeConversation && activeConversation.id === conversationId) {
+    await loadMessages();
+  }
+  await loadConversations();
+}
+  
 async function prepareAudioCall() {
   if (callBusy || currentCall) { alert("Un appel est déjà en cours."); return; }
   if (!activeConversation || !activeContact) { alert("Ouvre d'abord une conversation."); return; }
