@@ -21,36 +21,57 @@ self.addEventListener("push", (event) => {
   const title =
     data.title || (isCall ? "Appel entrant MILLIA" : "Nouveau message MILLIA");
 
+  const computedTag =
+    data.tag ||
+    (isCall ? `millia-call-${data.call_id || "incoming"}` : `millia-msg-${Date.now()}`);
+
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || (isCall ? "Appuyez pour répondre" : ""),
       icon: "./icon-192.png",
-      tag: data.tag || "millia",
+      badge: "./icon-192.png",
+      tag: computedTag,
       renotify: true,
+      timestamp: Date.now(),
+      vibrate: isCall ? [400, 250, 400, 250, 400] : [200, 100, 200],
       requireInteraction:
         data.requireInteraction !== undefined
           ? Boolean(data.requireInteraction)
           : isCall,
-      data: { url: data.url || "./" },
+      data: {
+        url: data.url || "./",
+        type: data.type || "message",
+        call_id: data.call_id || null,
+      },
     })
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "./";
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const client of list) {
+    (async () => {
+      const clientList = await clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+
+      for (const client of clientList) {
         if ("focus" in client) {
-          client.navigate(url);
+          try {
+            if ("navigate" in client && client.url !== targetUrl) {
+              await client.navigate(targetUrl);
+            }
+          } catch {}
           return client.focus();
         }
       }
+
       if (clients.openWindow) {
-        return clients.openWindow(url);
+        return clients.openWindow(targetUrl);
       }
-    })
+    })()
   );
 });
