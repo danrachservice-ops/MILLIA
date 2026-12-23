@@ -2121,11 +2121,6 @@ async function prepareAudioCall() {
         statusEl.textContent = "Sonnerie active (push distant non confirmé)";
       }
     });
-
-        statusEl.textContent = "Sonnerie active (push distant non confirmé)";
-      }
-    });
-
     
     await subscribeToCallSignals(data.id);
     await subscribeToCallStatus(data.id);
