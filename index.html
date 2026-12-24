@@ -441,6 +441,11 @@ nav button.active{color:#1685ff}
 <button class="accept-button" onclick="acceptAudioCall()">Accepter</button>
 <button class="reject-button" onclick="rejectAudioCall()">Refuser</button>
 </div>
+<div id="callControlsBar" class="call-controls">
+  <button type="button" id="muteCallBtn" class="call-ctrl-btn" onclick="toggleMuteMicrophone()">🎙️ Micro</button>
+  <button type="button" id="speakerCallBtn" class="call-ctrl-btn" onclick="toggleSpeakerMode()">🔊 Haut-parleur</button>
+  <button type="button" id="silentCallBtn" class="call-ctrl-btn" onclick="toggleCallSilent()">🔕 Silencieux</button>
+</div>
 
 <button id="endCallButton" class="end-button hidden" onclick="endAudioCall()">Terminer l'appel</button>
 </section>
