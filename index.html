@@ -2343,11 +2343,23 @@ async function rejectAudioCall() {
 
 async function endAudioCall() {
   if (!currentCall) return;
+  const callId = currentCall.id;
   stopRingtone();
-  try { await db.from("calls").update({ status: "ended" }).eq("id", currentCall.id); } catch (e) {}
+  hideCallScreen();
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  document.getElementById("messagesPage").classList.remove("hidden");
+  if (activeConversation && activeContact) {
+    document.getElementById("conversationPanel").classList.add("hidden");
+    document.getElementById("chatWindow").classList.remove("hidden");
+  } else {
+    document.getElementById("conversationPanel").classList.remove("hidden");
+  }
+  if (db && callId) {
+    db.from("calls").update({ status: "ended" }).eq("id", callId).then(() => {}).catch(() => {});
+  }
   await cleanupCall();
 }
-
+  
 async function cleanupCall() {
   stopRingtone();
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
