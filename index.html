@@ -2021,6 +2021,66 @@ function stopRingtone() {
   if (vibrateTimer) { clearInterval(vibrateTimer); vibrateTimer = null; }
   if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
 }
+  function syncCallControlButtons() {
+  const muteBtn = document.getElementById("muteCallBtn");
+  const spkBtn = document.getElementById("speakerCallBtn");
+  const silBtn = document.getElementById("silentCallBtn");
+
+  if (muteBtn) {
+    muteBtn.textContent = isMicMuted ? "🔇 Micro coupé" : "🎙️ Micro";
+    muteBtn.classList.toggle("muted-ctrl", isMicMuted);
+  }
+  if (spkBtn) {
+    spkBtn.textContent = isSpeakerOn ? "🔊 Haut-parleur" : "🔈 Écouteur";
+    spkBtn.classList.toggle("active-ctrl", isSpeakerOn);
+  }
+  if (silBtn) {
+    silBtn.textContent = isCallSilent ? "🔕 Silencieux" : "🔔 Sonnerie";
+    silBtn.classList.toggle("muted-ctrl", isCallSilent);
+  }
+}
+
+function toggleMuteMicrophone() {
+  isMicMuted = !isMicMuted;
+  if (localStream) {
+    localStream.getAudioTracks().forEach(track => {
+      track.enabled = !isMicMuted;
+    });
+  }
+  syncCallControlButtons();
+}
+
+async function toggleSpeakerMode() {
+  isSpeakerOn = !isSpeakerOn;
+  const audio = document.getElementById("remoteAudio");
+  if (audio) {
+    audio.volume = isSpeakerOn ? 1.0 : 0.45;
+    if (typeof audio.setSinkId === "function") {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const outputs = devices.filter(d => d.kind === "audiooutput");
+        const target = isSpeakerOn
+          ? outputs.find(d => /speaker|haut/i.test(d.label))
+          : outputs.find(d => /earpiece|écouteur|receiver/i.test(d.label));
+        if (target && target.deviceId) {
+          await audio.setSinkId(target.deviceId);
+        }
+      } catch (e) {}
+    }
+  }
+  syncCallControlButtons();
+}
+
+function toggleCallSilent() {
+  isCallSilent = !isCallSilent;
+  if (isCallSilent) {
+    stopRingtone();
+  } else if (currentCall && currentCall.status === "ringing") {
+    startRingtone(isCaller ? "outgoing" : "incoming");
+  }
+  syncCallControlButtons();
+          }
+          
 
 function subscribeChannelAsync(channel, label) {
   return new Promise((resolve, reject) => {
