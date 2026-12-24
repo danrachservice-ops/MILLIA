@@ -2486,6 +2486,22 @@ async function callMilliaPushFunction(payload = {}) {
   }
       
 initializeMillia();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", async (event) => {
+    const msg = event.data;
+    if (!msg || msg.type !== "MILLIA_PUSH_CLICK" || !currentUser) return;
+    const payload = msg.payload || {};
+    if (payload.type === "call") {
+      showPage("callsPage", document.getElementById("navCalls"));
+      await checkMissedIncomingCalls();
+      await loadCalls();
+    } else {
+      showPage("messagesPage", document.getElementById("navMessages"));
+      await loadConversations();
+    }
+  });
+}
 </script>
   <script>
 (() => {
