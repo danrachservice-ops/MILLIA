@@ -143,7 +143,11 @@ nav button.active{color:#1685ff}
 .call-name-edit-row{display:flex;gap:8px;align-items:center}
 .call-name-edit-row input{margin:0;flex:1;padding:8px 10px;font-size:14px}
 .call-actions{display:flex;gap:12px;margin-top:22px}
-.call-actions button{flex:1}
+.call-actions button{flex:1}.call-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.call-ctrl-btn{background:#16243d;border:1px solid #2a4063;color:#fff;padding:12px 8px;font-size:13px;border-radius:12px}
+.call-ctrl-btn.active-ctrl{background:#087cff;border-color:#5ab0ff;color:#fff}
+.call-ctrl-btn.muted-ctrl{background:#b86b00;border-color:#ffaa2b;color:#fff}
+
 .accept-button{background:#159b57}
 .reject-button{background:#d93030}
 .end-button{background:#d93030;width:100%;margin-top:14px}
