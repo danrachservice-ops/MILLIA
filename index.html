@@ -1986,6 +1986,7 @@ function showCallScreen(title, name, status) {
   document.getElementById("callTitle").textContent = title;
   document.getElementById("callPerson").textContent = name;
   document.getElementById("callStatus").textContent = status;
+  syncCallControlButtons();
 }
 
 function hideCallScreen() {
