@@ -18,12 +18,17 @@ self.addEventListener("push", (event) => {
   }
 
   const isCall = data.type === "call";
+  const callId = data.call_id ? String(data.call_id) : "";
   const title =
     data.title || (isCall ? "Appel entrant MILLIA" : "Nouveau message MILLIA");
 
   const computedTag =
     data.tag ||
-    (isCall ? `millia-call-${data.call_id || "incoming"}` : `millia-msg-${Date.now()}`);
+    (isCall && callId
+      ? `millia-call-${callId}`
+      : isCall
+        ? "millia-call-incoming"
+        : `millia-msg-${Date.now()}`);
 
   event.waitUntil(
     self.registration.showNotification(title, {
@@ -32,8 +37,9 @@ self.addEventListener("push", (event) => {
       badge: "./icon-192.png",
       tag: computedTag,
       renotify: true,
+      silent: false,
       timestamp: Date.now(),
-      vibrate: isCall ? [400, 250, 400, 250, 400] : [200, 100, 200],
+      vibrate: isCall ? [400, 250, 400, 250, 600] : [200, 100, 200],
       requireInteraction:
         data.requireInteraction !== undefined
           ? Boolean(data.requireInteraction)
@@ -49,7 +55,8 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+  const payload = event.notification.data || {};
+  const targetUrl = payload.url || "./";
 
   event.waitUntil(
     (async () => {
@@ -59,18 +66,27 @@ self.addEventListener("notificationclick", (event) => {
       });
 
       for (const client of clientList) {
+        try {
+          if ("navigate" in client && client.url !== targetUrl) {
+            await client.navigate(targetUrl);
+          }
+        } catch {}
         if ("focus" in client) {
-          try {
-            if ("navigate" in client && client.url !== targetUrl) {
-              await client.navigate(targetUrl);
-            }
-          } catch {}
-          return client.focus();
+          await client.focus();
         }
+        try {
+          client.postMessage({ type: "MILLIA_PUSH_CLICK", payload });
+        } catch {}
+        return;
       }
 
       if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
+        const win = await clients.openWindow(targetUrl);
+        if (win && "postMessage" in win) {
+          try {
+            win.postMessage({ type: "MILLIA_PUSH_CLICK", payload });
+          } catch {}
+        }
       }
     })()
   );
