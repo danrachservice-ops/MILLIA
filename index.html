@@ -2104,14 +2104,15 @@ async function prepareAudioCall() {
       `Appel manqué / hors ligne : ${callerName} a tenté de vous appeler.`
     ).catch(err => console.warn("[MILLIA OFFLINE MSG]", err));
 
-    callMilliaPushFunction({
+      callMilliaPushFunction({
       type: "call",
       target_user_id: activeContact.contact_id,
       call_id: data.id,
       title: "Appel entrant MILLIA",
       body: `${callerName} vous appelle`,
       url: "./",
-      requireInteraction: true
+      requireInteraction: true,
+      tag: `millia-call-${data.id}`
     }).then(res => {
       console.info("[MILLIA PUSH CALL] Réponse quick-action :", res);
     }).catch(err => {
