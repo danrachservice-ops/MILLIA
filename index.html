@@ -1995,7 +1995,8 @@ function hideCallScreen() {
 }
 
 function playBeep(frequency, duration) {
-  if (!milliaSettings.soundEnabled) return;
+    if (!milliaSettings.soundEnabled || isCallSilent) return;
+  
   try {
     if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
     if (audioContext.state === "suspended") audioContext.resume();
