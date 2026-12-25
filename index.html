@@ -2416,7 +2416,7 @@ async function rejectAudioCall() {
     ? currentCall.callee_id
     : currentCall.caller_id;
   try {
-    await db.from("calls").update({ status: "rejected" }).eq("id", callId);
+        await db.from("calls").update({ status: "rejected" }).eq("id", callId);
     callMilliaPushFunction({
       type: "call_end",
       target_user_id: otherId,
