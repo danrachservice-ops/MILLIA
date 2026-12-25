@@ -2411,7 +2411,21 @@ async function acceptAudioCall() {
 async function rejectAudioCall() {
   if (!currentCall) return;
   stopRingtone();
-  try { await db.from("calls").update({ status: "rejected" }).eq("id", currentCall.id); } catch (e) {}
+    const callId = currentCall.id;
+  const otherId = currentCall.caller_id === currentUser.id
+    ? currentCall.callee_id
+    : currentCall.caller_id;
+  try {
+    await db.from("calls").update({ status: "rejected" }).eq("id", callId);
+    callMilliaPushFunction({
+      type: "call_end",
+      target_user_id: otherId,
+      call_id: callId,
+      tag: `millia-call-${callId}`,
+      title: "Appel refusé",
+      body: "L'appel a été refusé",
+    }).catch(() => {});
+  } catch (e) {}
   await cleanupCall();
 }
 
