@@ -2570,15 +2570,58 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", async (event) => {
     const msg = event.data;
     if (!msg || msg.type !== "MILLIA_PUSH_CLICK" || !currentUser) return;
+
     const payload = msg.payload || {};
+    const action = payload.action || "open";
+    const callId = payload.call_id || null;
+
+    // === Appel entrant via notification ===
     if (payload.type === "call") {
+      // Ouvrir l'écran Appels
       showPage("callsPage", document.getElementById("navCalls"));
+
+      // Si on a un call_id, on tente de récupérer l'appel
+      if (callId && db) {
+        try {
+          const { data: callRow } = await db
+            .from("calls")
+            .select("*")
+            .eq("id", callId)
+            .maybeSingle();
+
+          if (callRow && callRow.status === "ringing" && !currentCall) {
+            if (action === "decline") {
+              // Refus direct depuis la notification
+              await db.from("calls").update({ status: "rejected" }).eq("id", callId);
+              stopRingtone();
+              return;
+            }
+            // action === "answer" ou "open" → on affiche l'appel
+            await receiveIncomingCall(callRow);
+            if (action === "answer") {
+              // Tentative d'acceptation automatique
+              setTimeout(() => {
+                if (currentCall && currentCall.id === callId) {
+                  acceptAudioCall();
+                }
+              }, 400);
+            }
+            return;
+          }
+        } catch (e) {
+          console.warn("[MILLIA] push click call error", e);
+        }
+      }
+
+      // Fallback classique
       await checkMissedIncomingCalls();
       await loadCalls();
-    } else {
-      showPage("messagesPage", document.getElementById("navMessages"));
-      await loadConversations();
+      return;
     }
+
+    // === Message ===
+    showPage("messagesPage", document.getElementById("navMessages"));
+    await loadConversations();
   });
 }
 </script>
