@@ -1,4 +1,4 @@
-/* MILLIA Service Worker — notifications d'appels + messages */
+/* MILLIA Service Worker - notifications appels & messages */
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -8,20 +8,32 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+self.addEventListener("message", (event) => {
+  const msg = event.data;
+  if (!msg || msg.type !== "MILLIA_SET_BADGE") return;
+  const count = Number(msg.count) || 0;
+  if ("setAppBadge" in self.registration) {
+    event.waitUntil(
+      (count > 0
+        ? self.registration.setAppBadge(count)
+        : self.registration.clearAppBadge()
+      ).catch(() => {})
+    );
+  }
+});
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
     data = event.data ? event.data.json() : {};
-  } catch {
+  } catch (e) {
     data = {
       title: "MILLIA",
       body: event.data ? event.data.text() : "Nouvelle activité",
     };
   }
 
-  const isCall =
-    data.type === "call" ||
-    data.type === "incoming_call";
+  const isCall = data.type === "call" || data.type === "incoming_call";
   const isCallEnd =
     data.type === "call_end" ||
     data.type === "call_ended" ||
@@ -29,17 +41,16 @@ self.addEventListener("push", (event) => {
     data.type === "call_missed";
 
   const callId = data.call_id || data.callId || null;
-  const computedTag =
+  const tag =
     data.tag ||
     (isCall || isCallEnd
-      ? `millia-call-${callId || "incoming"}`
+      ? `millia-call-${callId || "x"}`
       : `millia-msg-${Date.now()}`);
 
-  // Fermer la notification d'appel quand l'appel se termine / est refusé
   if (isCallEnd) {
     event.waitUntil(
       self.registration
-        .getNotifications({ tag: computedTag })
+        .getNotifications({ tag })
         .then((list) => {
           list.forEach((n) => n.close());
         })
@@ -49,21 +60,18 @@ self.addEventListener("push", (event) => {
   }
 
   const title =
-    data.title ||
-    (isCall ? "Appel entrant MILLIA" : "Nouveau message MILLIA");
+    data.title || (isCall ? "Appel entrant MILLIA" : "Nouveau message MILLIA");
+  const body = data.body || (isCall ? "Appuyez pour ouvrir" : "");
 
   const options = {
-    body: data.body || (isCall ? "Appuyez pour répondre" : ""),
+    body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
-    tag: computedTag,
+    tag,
     renotify: true,
     timestamp: Date.now(),
-    vibrate: isCall ? [400, 250, 400, 250, 400] : [200, 100, 200],
-    requireInteraction:
-      data.requireInteraction !== undefined
-        ? Boolean(data.requireInteraction)
-        : isCall,
+    vibrate: isCall ? [300, 150, 300] : [180, 80, 180],
+    requireInteraction: isCall,
     data: {
       url: data.url || "./",
       type: data.type || (isCall ? "call" : "message"),
@@ -71,23 +79,27 @@ self.addEventListener("push", (event) => {
     },
   };
 
-  // Actions visibles sur Android (si le navigateur les accepte)
-  if (isCall) {
-    options.actions = [
-      { action: "answer", title: "Répondre" },
-      { action: "decline", title: "Refuser" },
-    ];
-  }
+  const badgePromise =
+    typeof data.badge_count === "number" && "setAppBadge" in self.registration
+      ? (data.badge_count > 0
+          ? self.registration.setAppBadge(data.badge_count)
+          : self.registration.clearAppBadge()
+        ).catch(() => {})
+      : Promise.resolve();
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(title, options),
+      badgePromise,
+    ])
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
-  const notification = event.notification;
-  const data = notification.data || {};
-  const action = event.action || "open"; // "answer" | "decline" | "open"
+  event.notification.close();
 
-  notification.close();
+  const data = event.notification.data || {};
+  const targetUrl = data.url || "./";
 
   event.waitUntil(
     (async () => {
@@ -101,32 +113,29 @@ self.addEventListener("notificationclick", (event) => {
         payload: {
           type: data.type || "message",
           call_id: data.call_id || null,
-          url: data.url || "./",
-          action, // answer | decline | open
+          url: targetUrl,
         },
       };
 
-      // Prévenir tous les clients ouverts
       for (const client of clientList) {
         try {
           client.postMessage(message);
-        } catch (_) {}
+        } catch (e) {}
       }
 
-      // Focus / ouverture
       for (const client of clientList) {
         if ("focus" in client) {
           try {
-            if ("navigate" in client && client.url !== (data.url || "./")) {
-              await client.navigate(data.url || "./");
+            if ("navigate" in client && client.url !== targetUrl) {
+              await client.navigate(targetUrl);
             }
-          } catch (_) {}
+          } catch (e) {}
           return client.focus();
         }
       }
 
       if (clients.openWindow) {
-        return clients.openWindow(data.url || "./");
+        return clients.openWindow(targetUrl);
       }
     })()
   );
